@@ -1,3 +1,4 @@
+import { STATE_CENTROIDS } from "./geo.js";
 // Pure mock data in here; schema's documented below, full field
 // list is in the DEVELOPERS NOTE at the bottom if you need more detail.
 
@@ -20,8 +21,13 @@ async function loadProjects() {
   } catch (err) {
     console.error("Could not load projects:", err);
   }
-  return all.map((p) => ({
+  // The API sends the most popular first: the top 6 are the default home list.
+  return all.map((p, index) => ({
     ...p,
+    isDefaultFeatured: index < 6,
+    // A new project may have no map position yet: use its state's centre.
+    lat: p.lat ?? STATE_CENTROIDS[p.state]?.lat ?? 9.082,
+    lng: p.lng ?? STATE_CENTROIDS[p.state]?.lng ?? 8.6753,
     benefits: p.benefits || "",
     benefitTags: /certificate/i.test(p.benefits || "") ? ["certificate"] : [],
   }));
