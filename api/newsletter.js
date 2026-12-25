@@ -1,4 +1,4 @@
-import { getPool } from "../lib/db.js";
+import { createPublicClient } from "../lib/supabase.js";
 
 // POST /api/newsletter — stores a subscriber email. Mirrors search.js's
 // validation order: method, presence, format/length, THEN the database.
@@ -25,15 +25,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Enter a valid email address" });
   }
 
-  const pool = getPool();
-
   try {
-    // INSERT IGNORE: a repeat email is silently skipped by the UNIQUE
-    // constraint instead of throwing.
-    await pool.query("INSERT IGNORE INTO newsletter_subscribers (email) VALUES (?)", [email]);
-
-    // Same reply for new and repeat emails, so nobody can use this
-    // endpoint to check who is already subscribed.
+    const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email });
+    // 23505 = already subscribed, which is fine
+    if (error && error.code !== "23505") throw error;
     return res.status(200).json({ message: "Thanks for subscribing!" });
   } catch (err) {
     console.error("Newsletter signup failed:", err);

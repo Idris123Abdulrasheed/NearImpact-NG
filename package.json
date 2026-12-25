@@ -15,7 +15,8 @@
     "bcrypt": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
     "leaflet": "^1.9.4",
-    "mysql2": "^3.11.0"
+    "mysql2": "^3.11.0",
+    "@supabase/supabase-js": "^2.0.0"
   },
   "optionalDependencies": {
     "@rolldown/binding-win32-x64-msvc": "^1.2.5"

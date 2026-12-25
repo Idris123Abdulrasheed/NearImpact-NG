@@ -75,7 +75,7 @@ emptying the field while the password is showing hides it again.
 
   The caller owns the layout: put the input and the button inside a
   position: relative wrapper (the button is absolutely placed in its
-  right edge). auth-modal.js is the first caller. Call
+  right edge). 
   resetPasswordToggle() when the form closes or switches mode so a
   password is never left visible.
 

@@ -1,9 +1,11 @@
+import { renderLoader } from "./ui/loader.js";
 import "./styles/glass.css";
 import "./styles/list-project.css";
 import { TYPE_META } from "./data/type-meta.js";
-import { STATE_LGAS } from "./data/projects.js";
+import { STATE_LGAS } from "./data/state-lgas.js";
 import { SDG_TITLES } from "./data/sdg-titles.js";
 import { getCurrentUser, isLoggedIn, requireAuth, subscribe } from "./auth.js";
+import { apiFetch } from "./data/api.js";
 import { saveDraft, restoreDraft } from "./ui/form-draft.js";
 // The "List your project or opportunity" form. DEVELOPERS NOTE at the
 // bottom explains the login gate and where submissions go.
@@ -216,10 +218,10 @@ export function initListProject() {
 
   async function send(payload) {
     submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting…";
+    submitBtn.innerHTML = renderLoader({ size: "sm", label: "Submitting…" }) + " Submitting…";
 
     try {
-      const res = await fetch("/api/listings", {
+      const res = await apiFetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

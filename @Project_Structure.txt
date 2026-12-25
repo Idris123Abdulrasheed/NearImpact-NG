@@ -40,7 +40,7 @@ nearimpact/
         │                           register(name, email, role, password)
         ├── auth-form.js            [new]  the sign in / create account / forgot card
         ├── login-page.js           [new]  body of login.html, handles ?mode= and ?next=
-        ├── auth-modal.js           [DELETE]  the popup is gone
+       [DELETE]  the popup is gone
         ├── nav.js                  [changed]  Log In / Sign Up go to /login
         ├── detail.js               [changed]  register box goes to /login
         ├── user-menu.js            [changed]  comment only

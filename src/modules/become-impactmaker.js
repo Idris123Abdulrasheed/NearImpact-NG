@@ -1,9 +1,12 @@
+import { renderLoader } from "./ui/loader.js";
 import "./styles/glass.css";
 import "./styles/become-impactmaker.css";
 import { SDG_TITLES } from "./data/sdg-titles.js";
 import { CONTACT } from "./data/footer-config.js";
 import { escapeHtml } from "./ui/escape-html.js";
 import { getCurrentUser, isLoggedIn, requireAuth, subscribe } from "./auth.js";
+import { apiFetch } from "./data/api.js";
+import { supabase } from "./supabase.js";
 import { saveDraft, restoreDraft } from "./ui/form-draft.js";
 // The "Become an impactmaker" application form. DEVELOPERS NOTE at the
 // bottom explains the login gate and the review step.
@@ -227,11 +230,6 @@ export function initBecomeImpactmaker() {
       <div class="become-impactmaker__done" role="status">
         <h2>Application received</h2>
         <p>${escapeHtml(message)}</p>
-        <p>
-          To add a photo to your profile, email it to
-          <a href="mailto:${escapeHtml(CONTACT.email)}">${escapeHtml(CONTACT.email)}</a>
-          with your full name.
-        </p>
         <div class="become-impactmaker__done-actions">
           <a href="/impactmakers.html" class="become-impactmaker__done-btn glass-btn">See the network</a>
           <a href="/" class="become-impactmaker__done-btn glass-btn glass-btn--ghost">Back to home</a>
@@ -242,10 +240,19 @@ export function initBecomeImpactmaker() {
 
   async function send(payload) {
     submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting…";
+    submitBtn.innerHTML = renderLoader({ size: "sm", label: "Submitting…" }) + " Submitting…";
 
     try {
-      const res = await fetch("/api/impactmakers", {
+      const file = form.querySelector("#maker-photo").files[0];
+      if (file) {
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+        if (!ext || file.size > 5 * 1024 * 1024) throw new Error("Photo must be JPEG, PNG or WebP, up to 5 MB.");
+        const path = `${getCurrentUser().id}/${Date.now()}.${ext}`;
+        const { error } = await supabase.storage.from("impactmaker-pending").upload(path, file);
+        if (error) throw new Error("Could not upload your photo. Try again.");
+        payload.photoPath = path;
+      }
+      const res = await apiFetch("/api/impactmakers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -266,6 +273,11 @@ export function initBecomeImpactmaker() {
 
   // refill anything typed before a trip to /login
   restoreDraft(form, "become-impactmaker");
+
+  form.elements.consent.closest("label").insertAdjacentHTML(
+    "beforebegin",
+    '<p><label for="maker-photo">Profile photo (optional, JPEG/PNG/WebP, max 5 MB)</label><br><input type="file" id="maker-photo" accept="image/jpeg,image/png,image/webp"></p>'
+  );
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

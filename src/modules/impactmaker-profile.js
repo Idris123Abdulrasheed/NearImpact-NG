@@ -109,7 +109,7 @@ export function renderImpactmakerProfile(maker) {
         <header class="maker-profile__hero">
           <div class="maker-profile__photo">
             <img
-              src="/impactmakers/${encodeURIComponent(maker.slug)}.jpg"
+              src="${maker.photo || `/impactmakers/${encodeURIComponent(maker.slug)}.jpg`}"
               alt="${escapeHtml(maker.name)}"
               onerror="this.onerror=null; this.src='${FALLBACK_PHOTO}';"
             />

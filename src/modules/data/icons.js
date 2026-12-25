@@ -32,10 +32,7 @@ export const ICONS = {
   star: wrap(`<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9L12 3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
   people: wrap(`<circle cx="8.5" cy="8" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="9" r="2.1" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14.5 14.6c2 .2 3.6 1.7 4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`),
 
-  // save / like toggle
-  heartOutline: wrap(`<path d="M12 20s-7-4.4-9.3-9C1.2 7.6 3 4.5 6.3 4.5c1.9 0 3.4 1 4.7 2.6C12.3 5.5 13.8 4.5 15.7 4.5 19 4.5 20.8 7.6 19.3 11 17 15.6 12 20 12 20z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`),
-  heartFilled: wrap(`<path d="M12 20s-7-4.4-9.3-9C1.2 7.6 3 4.5 6.3 4.5c1.9 0 3.4 1 4.7 2.6C12.3 5.5 13.8 4.5 15.7 4.5 19 4.5 20.8 7.6 19.3 11 17 15.6 12 20 12 20z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`),
-
+  
   // opportunity types
   leaf: wrap(`<path d="M5 19c8 1 14-5 14-14-9 0-15 6-14 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19c3-4 6-7 10-10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`),
   laptop: wrap(`<rect x="4" y="5" width="16" height="10" rx="1.4" stroke="currentColor" stroke-width="1.6"/><path d="M2 19h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`),

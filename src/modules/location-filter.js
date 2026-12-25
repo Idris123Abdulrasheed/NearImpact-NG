@@ -1,5 +1,5 @@
 import "./styles/location-filter.css";
-import { STATE_LGAS } from "./data/projects.js";
+import { STATE_LGAS } from "./data/state-lgas.js";
 import { setState, subscribe, resetLocationFilter } from "./state/map-store.js";  
 import { icon } from "./data/icons.js";
 // This component only ever talks to the store and never to map.js or

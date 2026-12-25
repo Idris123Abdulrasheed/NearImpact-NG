@@ -31,14 +31,14 @@ function renderGroup(label, items, renderItem) {
 
 function renderResults(data) {
   const projects = renderGroup("Projects", data.projects, (p) => `
-    <a href="/#discover" class="search-dropdown__result">
+    <a href="/detail.html?type=project&id=${encodeURIComponent(p.slug)}" class="search-dropdown__result">
       <strong>${escapeHtml(p.title)}</strong>
       <span>${escapeHtml(p.organisation || "")}${p.location ? " · " + escapeHtml(p.location) : ""}</span>
     </a>
   `);
 
   const opportunities = renderGroup("Opportunities", data.opportunities, (o) => `
-    <a href="/#opportunities" class="search-dropdown__result">
+    <a href="/detail.html?type=opportunity&id=${encodeURIComponent(o.id)}" class="search-dropdown__result">
       <strong>${escapeHtml(o.title)}</strong>
       <span>${escapeHtml(o.type || "")}${o.location ? " · " + escapeHtml(o.location) : ""}</span>
     </a>

@@ -1,5 +1,5 @@
-import { getPool } from "../lib/db.js";
-import { getSessionToken, verifyToken } from "../lib/auth.js";
+import { createPublicClient } from "../lib/supabase.js";
+import { getAuthContext } from "../lib/api-auth.js";
 
 // /api/impactmakers
 //   GET              -> all APPROVED impactmakers (slug, name, sdg)
@@ -57,6 +57,13 @@ function makeSlug(name) {
 }
 
 // ③ HELPERS — SHAPING A DATABASE ROW FOR THE FRONTEND:
+// Only approved photos have a public address (no folder in the path).
+function publicPhoto(path) {
+  if (!path || path.includes("/")) return undefined;
+  const base = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  return `${base}/storage/v1/object/public/impactmaker-public/${path}`;
+}
+
 function toProfile(row) {
   const stats = {};
   if (row.stat_projects !== null) stats.projects = row.stat_projects;
@@ -72,10 +79,11 @@ function toProfile(row) {
     location: row.location ?? undefined,
     since: row.since ?? undefined,
     bio: row.bio ?? undefined,
+    photo: publicPhoto(row.photo_path),
     stats,
-    skills: row.skills ? row.skills.split(",") : [],
-    contributions: parseJson(row.contributions, []),
-    links: parseJson(row.links, []),
+    skills: row.skills || [],
+    contributions: row.contributions || [],
+    links: row.links || [],
   };
 }
 
@@ -167,9 +175,9 @@ function validateApplication(body) {
       projects: projects.value,
       hours: hours.value,
       communities: communities.value,
-      skills: rawSkills.length ? rawSkills.join(",") : null,
-      contributions: contributions.length ? JSON.stringify(contributions) : null,
-      links: links.length ? JSON.stringify(links) : null,
+      skills: rawSkills,
+      contributions: contributions,
+      links: links,
     },
   };
 }
@@ -177,44 +185,31 @@ function validateApplication(body) {
 // ⑤ GET:
 async function handleGet(req, res) {
   const slug = typeof req.query.slug === "string" ? req.query.slug.trim() : "";
-  const pool = getPool();
-
   try {
+    const table = createPublicClient().from("impactmaker_profiles");
     if (slug) {
       if (!SLUG_PATTERN.test(slug)) {
         return res.status(400).json({ error: "Invalid slug" });
       }
-
-      const [rows] = await pool.query(
-        `SELECT slug, full_name, role, organisation, sdg, location, since, bio,
-                stat_projects, stat_hours, stat_communities,
-                skills, contributions, links
-         FROM impactmaker_profiles
-         WHERE slug = ? AND status = 'approved'
-         LIMIT 1`,
-        [slug]
-      );
-
-      if (rows.length === 0) {
-        return res.status(404).json({ error: "Impactmaker not found" });
-      }
-
-      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
-      return res.status(200).json({ impactmaker: toProfile(rows[0]) });
+      const { data, error } = await table
+        .select("slug, full_name, role, organisation, sdg, location, since, bio, stat_projects, stat_hours, stat_communities, skills, contributions, links, photo_path")
+        .eq("slug", slug)
+        .eq("status", "approved")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: "Impactmaker not found" });
+      return res.status(200).json({ impactmaker: toProfile(data) });
     }
 
-    const [rows] = await pool.query(
-      `SELECT slug, full_name, sdg
-       FROM impactmaker_profiles
-       WHERE status = 'approved'
-       ORDER BY id
-       LIMIT ?`,
-      [LIST_LIMIT]
-    );
-
+    const { data: rows, error } = await table
+      .select("slug, full_name, sdg, photo_path")
+      .eq("status", "approved")
+      .order("id")
+      .limit(LIST_LIMIT);
+    if (error) throw error;
     res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).json({
-      impactmakers: rows.map((r) => ({ slug: r.slug, name: r.full_name, sdg: r.sdg })),
+      impactmakers: rows.map((r) => ({ slug: r.slug, name: r.full_name, sdg: r.sdg, photo: publicPhoto(r.photo_path) })),
     });
   } catch (err) {
     console.error("Impactmakers lookup failed:", err);
@@ -224,11 +219,8 @@ async function handleGet(req, res) {
 
 // ⑥ POST:
 async function handlePost(req, res) {
-  const token = getSessionToken(req);
-  const session = token ? verifyToken(token) : null;
-  if (!session) {
-    return res.status(401).json({ error: "Please log in to apply" });
-  }
+  const auth = await getAuthContext(req);
+  if (auth.error) return res.status(auth.status).json({ error: auth.error });
 
   const result = validateApplication(req.body || {});
   if (result.error) {
@@ -237,60 +229,38 @@ async function handlePost(req, res) {
 
   const v = result.value;
   const baseSlug = makeSlug(v.fullName);
-  const pool = getPool();
+  const photoPath = text((req.body || {}).photoPath) || null;
+  if (photoPath && !photoPath.startsWith(`${auth.user.id}/`)) {
+    return res.status(400).json({ error: "Invalid photo" });
+  }
 
   try {
-    // The UNIQUE keys decide, not a SELECT first, so two simultaneous
-    // requests can't both win. A slug clash retries with a number; a
-    // user clash means this account already applied.
     for (let attempt = 0; attempt < 3; attempt++) {
       const slug = attempt === 0 ? baseSlug : `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-      try {
-        await pool.query(
-          `INSERT INTO impactmaker_profiles
-             (user_id, slug, full_name, role, organisation, sdg, location, since, bio,
-              stat_projects, stat_hours, stat_communities, skills, contributions, links)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            session.userId,
-            slug,
-            v.fullName,
-            v.role,
-            v.organisation,
-            v.sdg,
-            v.location,
-            v.since,
-            v.bio,
-            v.projects,
-            v.hours,
-            v.communities,
-            v.skills,
-            v.contributions,
-            v.links,
-          ]
-        );
-
+      const { error } = await auth.client.from("impactmaker_profiles").insert({
+        user_id: auth.user.id, slug, photo_path: photoPath,
+        full_name: v.fullName, role: v.role, organisation: v.organisation,
+        sdg: v.sdg, location: v.location, since: v.since, bio: v.bio,
+        stat_projects: v.projects, stat_hours: v.hours, stat_communities: v.communities,
+        skills: v.skills, contributions: v.contributions, links: v.links,
+      });
+      if (!error) {
         return res.status(201).json({
           message: "Thanks! Your application has been received and your profile will appear once we've reviewed it.",
         });
-      } catch (err) {
-        if (err.code !== "ER_DUP_ENTRY") throw err;
-        if (String(err.sqlMessage).includes("uq_profile_user")) {
-          return res.status(409).json({ error: "You've already submitted an impactmaker application" });
-        }
-        // otherwise the slug was taken: loop and try a numbered one
+      }
+      if (error.code !== "23505") throw error;
+      if (error.message.includes("user_id")) {
+        return res.status(409).json({ error: "You've already submitted an impactmaker application" });
       }
     }
-
-    return res.status(500).json({ error: "Could not save your application. Try again." });
+    throw new Error("No free profile address");
   } catch (err) {
     console.error("Impactmaker application failed:", err);
     return res.status(500).json({ error: "Could not save your application. Try again." });
   }
 }
 
-// ⑦ REQUEST HANDLING:
 export default async function handler(req, res) {
   if (req.method === "GET") return handleGet(req, res);
   if (req.method === "POST") return handlePost(req, res);

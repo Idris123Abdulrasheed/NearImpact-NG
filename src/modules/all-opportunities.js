@@ -1,6 +1,6 @@
 import "./styles/glass.css";
 import "./styles/all-opportunities.css";
-import { STATE_LGAS } from "./data/projects.js";
+import { STATE_LGAS } from "./data/state-lgas.js";
 import { fetchOpportunities } from "./data/opportunities.js";
 import { renderOpportunityCard } from "./ui/opportunity-card.js";
 import { escapeHtml } from "./ui/escape-html.js";
@@ -98,7 +98,7 @@ export function renderAllOpportunities() {
         </form>
 
         <p class="all-opportunities__count" id="ao-count" aria-live="polite"></p>
-        <div class="all-opportunities__grid" id="ap-grid">
+        <div class="all-opportunities__grid" id="ao-grid">
           ${renderLoader({ size: "lg", variant: "block", label: "Loading opportunities…" })}
         </div>
         <nav class="all-opportunities__pagination" id="ao-pagination" aria-label="Pagination" hidden></nav>

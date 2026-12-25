@@ -1,6 +1,6 @@
 import "./styles/glass.css";
 import "./styles/all-projects.css";
-import { STATE_LGAS } from "./data/projects.js";
+import { STATE_LGAS } from "./data/state-lgas.js";
 import { fetchProjects } from "./data/projects-api.js";
 import { getTypeMeta, TYPE_META } from "./data/type-meta.js";
 import { renderProjectCard, bindProjectCardActions } from "./ui/project-card.js";

@@ -1,5 +1,4 @@
-import { getPool } from "../lib/db.js";
-import { getSessionToken, verifyToken } from "../lib/auth.js";
+import { getAuthContext } from "../lib/api-auth.js";
 
 // POST /api/listings — stores a project/opportunity submission as
 // "pending" for review. Validation order: method, login, field checks,
@@ -56,11 +55,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const token = getSessionToken(req);
-  const session = token ? verifyToken(token) : null;
-  if (!session) {
-    return res.status(401).json({ error: "Please log in to submit a listing" });
-  }
+  // Checks the Bearer token with Supabase. auth.client acts as this user (RLS applies).
+  const auth = await getAuthContext(req);
+  if (auth.error) return res.status(auth.status).json({ error: auth.error });
 
   const body = req.body || {};
 
@@ -91,31 +88,23 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: problem });
   }
 
-  const pool = getPool();
-
   try {
-    await pool.query(
-      `INSERT INTO listing_submissions
-         (user_id, type, title, organisation, state, lga, description, sdgs,
-          benefits, deadline, apply_url, contact_email, contact_phone)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        session.userId,
-        fields.type,
-        fields.title,
-        fields.organisation,
-        fields.state,
-        fields.lga || null,
-        fields.description,
-        fields.sdgs.join(","),
-        fields.benefits || null,
-        fields.deadline || null,
-        fields.applyUrl || null,
-        fields.contactEmail,
-        fields.contactPhone || null,
-      ]
-    );
-
+    const { error } = await auth.client.from("listing_submissions").insert({
+      user_id: auth.user.id,
+      type: fields.type,
+      title: fields.title,
+      organisation: fields.organisation,
+      state: fields.state,
+      lga: fields.lga || null,
+      description: fields.description,
+      sdgs: fields.sdgs,
+      benefits: fields.benefits || null,
+      deadline: fields.deadline || null,
+      apply_url: fields.applyUrl || null,
+      contact_email: fields.contactEmail,
+      contact_phone: fields.contactPhone || null,
+    });
+    if (error) throw error;
     return res.status(201).json({
       message: "Thanks! Your listing has been received and will appear on NearImpact once we've reviewed it.",
     });

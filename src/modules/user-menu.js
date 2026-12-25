@@ -5,6 +5,7 @@ import "./styles/user-menu.css";
 import { icon } from "./data/icons.js";
 import { escapeHtml } from "./ui/escape-html.js";
 import { getCurrentUser, isLoggedIn, logout, subscribe } from "./auth.js";
+import { supabase } from "./supabase.js";
 
 // ① HELPERS:
 export function getInitials(name) {
@@ -18,15 +19,38 @@ export function getInitials(name) {
 }
 
 // ② RENDERING:
+let adminFor = null; // which user we have already checked
+let isAdmin = false;
+
+function checkAdmin(userId) {
+  if (!supabase || adminFor === userId) return;
+  adminFor = userId;
+  isAdmin = false;
+  // setTimeout: never call Supabase directly from an auth listener.
+  setTimeout(async () => {
+    const { data } = await supabase.rpc("is_nearimpact_admin");
+    isAdmin = data === true;
+    if (isAdmin) rerenderUserMenu();
+  });
+}
+
 function renderDropdownItems() {
   const user = getCurrentUser();
   if (!user) return "";
+  checkAdmin(user.id);
+  const adminLink = isAdmin
+    ? `<a class="user-menu__dropdown-item" href="/admin.html">
+      <span class="user-menu__item-icon">${icon("sparkle")}</span>
+      <span class="user-menu__item-label">Admin Dashboard</span>
+    </a>`
+    : "";
 
   return `
     <div class="user-menu__header">
       <strong>${escapeHtml(user.name)}</strong>
       <span>${escapeHtml(user.email)}</span>
     </div>
+    ${adminLink}
     <a class="user-menu__dropdown-item" href="/list-project.html">
       <span class="user-menu__item-icon">${icon("sparkle")}</span>
       <span class="user-menu__item-label">List Your Project</span>

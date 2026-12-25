@@ -1,4 +1,4 @@
-import { getPool } from "../lib/db.js";
+import { createPublicClient } from "../lib/supabase.js";
 
 // GET /api/opportunities            -> filtered, paginated list of APPROVED listings
 // GET /api/opportunities?id=7        -> one approved listing (404 if missing/not approved)
@@ -12,9 +12,9 @@ const MAX_PAGE_SIZE = 24;
 const MAX_STATE_LENGTH = 60;
 
 // Static SQL fragments only; every VALUE reaches MySQL through a ? placeholder.
-const LIST_COLUMNS = `id, title, type, organisation, location, state, sdgs, reward,
-  DATE_FORMAT(closes_on, '%Y-%m-%d') AS closesOn`;
-const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, apply_url AS applyUrl`;
+const LIST_COLUMNS =
+  "id, title, type, organisation, location, state, sdgs, reward, closesOn:closes_on";
+const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, applyUrl:apply_url`;
 
 // ② HELPERS:
 function first(value) {
@@ -27,12 +27,6 @@ function clampInt(value, fallback, min, max) {
   return Math.min(Math.max(n, min), max);
 }
 
-function shapeRow(row) {
-  const sdgs = row.sdgs
-    ? row.sdgs.split(",").map((s) => Number(s.trim())).filter(Number.isInteger)
-    : [];
-  return { ...row, sdgs };
-}
 
 // ③ DETAIL:
 async function handleDetail(idParam, res) {
@@ -42,14 +36,15 @@ async function handleDetail(idParam, res) {
   }
 
   try {
-    const [rows] = await getPool().query(
-      `SELECT ${DETAIL_COLUMNS} FROM opportunities WHERE id = ? AND status = 'approved' LIMIT 1`,
-      [id]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "Opportunity not found" });
-    }
-    return res.status(200).json({ item: shapeRow(rows[0]) });
+    const { data, error } = await createPublicClient()
+      .from("opportunities")
+      .select(DETAIL_COLUMNS)
+      .eq("id", id)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: "Opportunity not found" });
+    return res.status(200).json({ item: data });
   } catch (err) {
     console.error("Opportunity lookup failed:", err);
     return res.status(500).json({ error: "Could not load opportunity" });
@@ -82,32 +77,29 @@ async function handleList(req, res) {
     }
   }
 
-  const where = ["status = 'approved'"];
-  const params = [];
-  if (type) { where.push("type = ?"); params.push(type); }
-  if (state) { where.push("state = ?"); params.push(state); }
-  if (sdg) { where.push("FIND_IN_SET(?, sdgs) > 0"); params.push(String(sdg)); }
-  if (status === "open") where.push("(closes_on IS NULL OR closes_on >= CURDATE())");
-  if (status === "closed") where.push("closes_on < CURDATE()");
-  const whereSql = where.join(" AND ");
-
   try {
-    const pool = getPool();
-    const [[{ total }]] = await pool.query(
-      `SELECT COUNT(*) AS total FROM opportunities WHERE ${whereSql}`,
-      params
-    );
+    let query = createPublicClient()
+      .from("opportunities")
+      .select(LIST_COLUMNS, { count: "exact" })
+      .eq("status", "approved");
+    if (type) query = query.eq("type", type);
+    if (state) query = query.eq("state", state);
+    if (sdg) query = query.contains("sdgs", [sdg]);
+    const today = new Date().toISOString().slice(0, 10);
+    if (status === "open") query = query.or(`closes_on.is.null,closes_on.gte.${today}`);
+    if (status === "closed") query = query.lt("closes_on", today);
 
-    const [rows] = await pool.query(
-      `SELECT ${LIST_COLUMNS} FROM opportunities
-       WHERE ${whereSql}
-       ORDER BY (closes_on IS NOT NULL AND closes_on < CURDATE()) ASC, created_at DESC, id ASC
-       LIMIT ? OFFSET ?`,
-      [...params, pageSize, (page - 1) * pageSize]
-    );
+    const from = (page - 1) * pageSize;
+    const { data, count, error } = await query
+      .order("is_closed") // open ones first (function from migration 003)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + pageSize - 1);
+    if (error && error.code !== "PGRST103") throw error;
 
+    const total = count ?? 0;
     return res.status(200).json({
-      items: rows.map(shapeRow),
+      items: data ?? [],
       total,
       page,
       pageSize,

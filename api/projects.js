@@ -1,4 +1,4 @@
-import { getPool } from "../lib/db.js";
+import { createPublicClient } from "../lib/supabase.js";
 
 // GET /api/projects              -> filtered, sorted, paginated list of APPROVED projects
 // GET /api/projects?id=p001      -> one approved project (id here is the public slug)
@@ -13,14 +13,12 @@ const MAX_LGA_LENGTH = 80;
 const MAX_SLUG_LENGTH = 60;
 
 // Whitelist: the user picks a KEY, the SQL text comes from here, never from the request.
-const SORTS = {
-  popular: "volunteers DESC, id ASC",
-  newest: "created_at DESC, id ASC",
-};
+// sort name -> column (highest first)
+const SORTS = { popular: "volunteers", newest: "created_at" };
 
 // Column aliases make the JSON match the field names the frontend card already uses.
-const LIST_COLUMNS = `slug AS id, title AS name, organisation AS orgName, state, lga, lat, lng,
-  types, sdgs, volunteers, benefits, image`;
+const LIST_COLUMNS =
+  "id:slug, name:title, orgName:organisation, state, lga, lat, lng, types, sdgs, volunteers, benefits, image";
 const DETAIL_COLUMNS = `${LIST_COLUMNS}, description`;
 
 // ② HELPERS:
@@ -34,19 +32,8 @@ function clampInt(value, fallback, min, max) {
   return Math.min(Math.max(n, min), max);
 }
 
-function splitList(value) {
-  return value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
-}
 
 // DECIMAL columns arrive from mysql2 as strings, so numbers are converted here. “volunteers is converted here”
-function shapeRow(row) {
-  return {
-    ...row,
-    types: splitList(row.types),
-    sdgs: splitList(row.sdgs).map(Number).filter(Number.isInteger),
-    volunteers: Number(row.volunteers),
-  };
-}
 
 // ③ DETAIL:
 async function handleDetail(slug, res) {
@@ -55,14 +42,15 @@ async function handleDetail(slug, res) {
   }
 
   try {
-    const [rows] = await getPool().query(
-      `SELECT ${DETAIL_COLUMNS} FROM projects WHERE slug = ? AND status = 'approved' LIMIT 1`,
-      [slug]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "Project not found" });
-    }
-    return res.status(200).json({ item: shapeRow(rows[0]) });
+    const { data, error } = await createPublicClient()
+      .from("projects")
+      .select(DETAIL_COLUMNS)
+      .eq("slug", slug)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: "Project not found" });
+    return res.status(200).json({ item: data });
   } catch (err) {
     console.error("Project lookup failed:", err);
     return res.status(500).json({ error: "Could not load project" });
@@ -96,31 +84,27 @@ async function handleList(req, res) {
     }
   }
 
-  const where = ["status = 'approved'"];
-  const params = [];
-  if (type) { where.push("FIND_IN_SET(?, types) > 0"); params.push(type); }
-  if (state) { where.push("state = ?"); params.push(state); }
-  if (lga) { where.push("lga = ?"); params.push(lga); }
-  if (sdg) { where.push("FIND_IN_SET(?, sdgs) > 0"); params.push(String(sdg)); }
-  const whereSql = where.join(" AND ");
-
   try {
-    const pool = getPool();
-    const [[{ total }]] = await pool.query(
-      `SELECT COUNT(*) AS total FROM projects WHERE ${whereSql}`,
-      params
-    );
+    let query = createPublicClient()
+      .from("projects")
+      .select(LIST_COLUMNS, { count: "exact" })
+      .eq("status", "approved");
+    if (type) query = query.contains("types", [type]);
+    if (state) query = query.eq("state", state);
+    if (lga) query = query.eq("lga", lga);
+    if (sdg) query = query.contains("sdgs", [sdg]);
 
-    const [rows] = await pool.query(
-      `SELECT ${LIST_COLUMNS} FROM projects
-       WHERE ${whereSql}
-       ORDER BY ${SORTS[sort]}
-       LIMIT ? OFFSET ?`,
-      [...params, pageSize, (page - 1) * pageSize]
-    );
+    const from = (page - 1) * pageSize;
+    const { data, count, error } = await query
+      .order(SORTS[sort], { ascending: false })
+      .order("id")
+      .range(from, from + pageSize - 1);
+    // PGRST103 = asked for a page past the end
+    if (error && error.code !== "PGRST103") throw error;
 
+    const total = count ?? 0;
     return res.status(200).json({
-      items: rows.map(shapeRow),
+      items: data ?? [],
       total,
       page,
       pageSize,

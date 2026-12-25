@@ -7,12 +7,12 @@ import { renderLoader } from "./ui/loader.js";
 // card linking to that person's profile. DEVELOPERS NOTE at the bottom.
 
 // ① RENDERING — CARD:
-function makerCard({ slug, name, sdg }) {
+function makerCard({ slug, name, sdg, photo }) {
   return `
     <a href="/impactmaker.html?slug=${encodeURIComponent(slug)}" class="impactmakers-page__card">
       <div class="impactmakers-page__photo">
         <img
-          src="/impactmakers/${encodeURIComponent(slug)}.jpg"
+          src="${photo || `/impactmakers/${encodeURIComponent(slug)}.jpg`}"
           alt="${escapeHtml(name)}"
           loading="lazy"
           onerror="this.onerror=null; this.src='${FALLBACK_PHOTO}';"
@@ -42,10 +42,9 @@ export function renderImpactmakersPage() {
 
         <div class="impactmakers-page__grid" id="impactmakers-grid">
           ${renderLoader({ size: "lg", variant: "block", label: "Loading impactmakers…" })}
-       </div>
         </div>
-
       </div>
+
     </main>
   `;
 }

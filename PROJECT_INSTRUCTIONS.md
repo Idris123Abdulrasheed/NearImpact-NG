@@ -1,0 +1,12 @@
+# NearImpact Nigeria: project instructions
+- Database, auth and storage: Supabase (PostgreSQL). Aiven, MySQL, JWT cookies and TablePlus are retired.
+- Hosting: Vercel. Frontend: existing Vite multi-page site. Backend: `/api/*` functions.
+- Browser signs in with supabase-js and sends `Authorization: Bearer <token>` to `/api/*`.
+- RLS stays on. The secret key is server only.
+- Admin work happens in `/admin.html`; Supabase dashboard is the fallback.
+- Scope: existing features plus admin approval. No applications, saved items or activity history yet.
+- Submissions: fellowship, grant, internship, job -> opportunities; project, volunteer, training -> projects.
+- Impactmaker photos: Supabase Storage, JPEG/PNG/WebP, max 5 MB, private until approved.
+- Email confirmation: off in development, on before launch (custom SMTP as traffic grows).
+- p013: the SQL seed files are the source of truth.
+- I am learning: keep code simple, explain decisions, work in stages, deliver changed files as a zip.
