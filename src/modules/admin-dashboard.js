@@ -22,8 +22,8 @@ function shell() {
           <button type="button" data-section="projectSubs" class="is-active">Project submissions</button>
           <button type="button" data-section="oppSubs">Opportunity submissions</button>
           <button type="button" data-section="impactmakers">Impactmaker applications</button>
-          <button type="button" data-section="projects">Published projects</button>
-          <button type="button" data-section="opportunities">Published opportunities</button>
+          <button type="button" data-section="projects">All projects</button>
+          <button type="button" data-section="opportunities">All opportunities</button>
           <button type="button" data-section="subscribers">Subscribers</button>
         </nav>
         <div class="admin-page__filters">
@@ -86,6 +86,13 @@ function renderStats(stats) {
 async function loadList(root) {
   try {
     const { items } = await request(`/api/admin/dashboard?list=${state.section}`);
+    if (state.section !== 'subscribers') {
+      const shown = items.filter((r) => state.status === 'all' || r.status === state.status);
+      root.innerHTML = shown.length
+        ? `<p class="admin-page__empty">${shown.length} record(s)</p>` + shown.map(itemCard).join('')
+        : '<p class="admin-page__empty">No records in this view.</p>';
+      return;
+    }
     const columns = state.section === 'subscribers'
       ? ['email', 'created_at']
       : ['title', 'organisation', state.section === 'projects' ? 'state' : 'location', 'status', 'created_at'];
@@ -98,6 +105,55 @@ async function loadList(root) {
   } catch (error) {
     root.innerHTML = `<p class="admin-page__empty">${escapeHtml(error.message)}</p>`;
   }
+}
+
+// A research record: open the details, check the source, then publish.
+function itemCard(r) {
+  const fields = [['Place', [r.lga, r.location, r.state].filter(Boolean).join(', ')], ['Type', r.type || r.types?.join(', ')],
+    ['Closes', r.closes_on], ['Benefit', r.reward || r.benefits], ['Description', r.description], ['Check before approving', r.source_note]];
+  const link = r.source_url || r.apply_url;
+  const button = (status, label) => r.status === status ? '' :
+    `<button type="button" data-item="${r.id}" data-status="${status}"${status === 'rejected' ? ' class="is-danger"' : ''}>${label}</button>`;
+  return `<article class="admin-record"><div class="admin-record__main">
+    <div class="admin-record__top"><h2>${escapeHtml(r.title)}</h2><span class="admin-record__status admin-record__status--${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></div>
+    <p class="admin-record__meta">${escapeHtml(r.organisation || '')}</p>
+    <details><summary>View details</summary>
+      ${fields.filter(([, v]) => v).map(([k, v]) => `<p class="admin-record__body"><strong>${k}:</strong> ${escapeHtml(String(v))}</p>`).join('')}
+      ${/^https?:\/\//i.test(link || '') ? `<p class="admin-record__body"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open source page</a></p>` : ''}
+      ${state.section === 'projects' && r.source_url ? `<div class="admin-record__actions"><button type="button" data-photo="${r.id}">Find photo</button></div><div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="240">` : ''}</div>` : ''}
+    </details></div>
+    <div class="admin-record__actions">${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
+}
+async function handleItem(button) {
+  const message = document.getElementById('admin-message');
+  const table = state.section;
+  const save = (body) => request('/api/admin/dashboard', { method: 'PATCH', body: JSON.stringify({ table, ...body }) });
+  const text = button.textContent;
+  button.disabled = true;
+  button.innerHTML = renderLoader({ size: 'sm', label: 'Working…' }) + ' Working…';
+  try {
+    if (button.dataset.photo) {
+      const id = Number(button.dataset.photo);
+      const { image } = await request(`/api/admin/dashboard?table=${table}&photo=${id}`);
+      const box = button.parentElement.nextElementSibling;
+      box.innerHTML = `<img src="${escapeHtml(image)}" alt="Suggested photo" width="240"><p>Use it only if it shows this project and the site allows reuse.</p><button type="button">Use this photo</button>`;
+      box.querySelector('button').onclick = async (e) => {
+        e.target.disabled = true;
+        try { await save({ id, image }); e.target.textContent = 'Saved'; }
+        catch (error) { message.textContent = error.message; e.target.disabled = false; }
+      };
+    } else {
+      await save({ id: Number(button.dataset.item), status: button.dataset.status });
+      renderStats(await request('/api/admin/dashboard'));
+      await loadRecords();
+      return;
+    }
+  } catch (error) {
+    message.textContent = error.message;
+    alert(error.message);
+  }
+  button.disabled = false;
+  button.textContent = text;
 }
 
 function recordCard(record, kind) {
@@ -128,7 +184,7 @@ async function loadRecords() {
   root.innerHTML = renderLoader({ size: 'lg', variant: 'block', label: 'Loading records…' });
   message.textContent = '';
   const isList = ['projects', 'opportunities', 'subscribers'].includes(state.section);
-  document.querySelector('.admin-page__filters').hidden = isList;
+  document.querySelector('.admin-page__filters').hidden = state.section === 'subscribers';
   if (isList) return loadList(root);
   try {
     const isMaker = state.section === 'impactmakers';
@@ -191,6 +247,8 @@ export async function initAdminDashboard() {
       await loadRecords();
       return;
     }
+    const item = event.target.closest('[data-item], [data-photo]');
+    if (item) return handleItem(item);
     const review = event.target.closest('[data-review]');
     if (!review) return;
     const decision = review.dataset.review;

@@ -19,7 +19,7 @@ const SORTS = { popular: "volunteers", newest: "created_at" };
 // Column aliases make the JSON match the field names the frontend card already uses.
 const LIST_COLUMNS =
   "id:slug, name:title, orgName:organisation, state, lga, lat, lng, types, sdgs, volunteers, benefits, image";
-const DETAIL_COLUMNS = `${LIST_COLUMNS}, description`;
+const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, sourceUrl:source_url`;
 
 // ② HELPERS:
 function first(value) {

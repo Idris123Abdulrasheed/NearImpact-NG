@@ -18,7 +18,7 @@ export function getFilteredSortedProjects(storeState) {
     if (storeState.selectedLga) {
       list = list.filter((p) => p.lga === storeState.selectedLga);
     }
-  } else if (!storeState.selectedCoords) {
+  } else if (!storeState.selectedCoords && (!storeState.filterType || storeState.filterType === "all")) {
     list = list.filter((p) => p.isDefaultFeatured);
   }
 

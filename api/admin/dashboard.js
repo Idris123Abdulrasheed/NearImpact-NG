@@ -1,15 +1,29 @@
 import { requireAdmin } from '../../lib/api-auth.js';
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+  if (!['GET', 'PATCH'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
   const auth = await requireAdmin(req);
   if (auth.error) return res.status(auth.status).json({ error: auth.error });
   const client = auth.client;
+  const input = req.method === 'PATCH' ? req.body || {} : req.query;
+  if (req.method === 'PATCH' || input.photo) {
+    const table = ['projects', 'opportunities'].includes(input.table) ? input.table : null;
+    const id = Number(input.photo || input.id);
+    if (!table || !Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid request' });
+    if (req.method === 'GET') return findPhoto(client, table, id, res);
+    const change = {};
+    if (['approved', 'rejected', 'pending'].includes(input.status)) change.status = input.status;
+    if (table === 'projects' && /^https:\/\//i.test(input.image || '')) change.image = input.image;
+    if (!Object.keys(change).length) return res.status(400).json({ error: 'Nothing to change' });
+    const { error } = await client.from(table).update(change).eq('id', id);
+    if (error) return res.status(500).json({ error: 'Could not save' });
+    return res.status(200).json({ ok: true });
+  }
 
   // ?list=projects | opportunities | subscribers
   const COLUMNS = {
-    projects: ['projects', 'id, title, organisation, state, status, created_at'],
-    opportunities: ['opportunities', 'id, title, organisation, location, status, created_at'],
+    projects: ['projects', '*'],
+    opportunities: ['opportunities', '*'],
     subscribers: ['newsletter_subscribers', '*'],
   };
   const list = COLUMNS[req.query.list];
@@ -59,5 +73,22 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('Admin overview failed:', error);
     return res.status(500).json({ error: 'Could not load admin overview' });
+  }
+}
+
+// Reads the share image (og:image) from the record's official source page.
+async function findPhoto(client, table, id, res) {
+  const { data } = await client.from(table).select('source_url').eq('id', id).maybeSingle();
+  if (!/^https:\/\//i.test(data?.source_url || '')) return res.status(404).json({ error: 'No https source page' });
+  try {
+    const page = await fetch(data.source_url, { signal: AbortSignal.timeout(8000) });
+    const html = (await page.text()).slice(0, 500000);
+    const tag = (html.match(/<meta[^>]+>/gi) || []).find((t) => /(og:image|twitter:image)["']/i.test(t));
+    const found = tag?.match(/content=["']([^"']+)/i)?.[1];
+    if (!found) return res.status(404).json({ error: 'That page offers no photo' });
+    const image = new URL(found.replace(/&amp;/g, '&'), page.url).href;
+    return res.status(200).json({ image });
+  } catch {
+    return res.status(502).json({ error: 'The source site did not respond' });
   }
 }

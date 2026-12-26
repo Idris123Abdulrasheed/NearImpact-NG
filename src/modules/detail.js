@@ -48,7 +48,7 @@ function fromProject(p) {
       { icon: "people", label: "Volunteers", value: String(p.volunteers) },
       ...(p.benefits ? [{ icon: "gift", label: "You get", value: p.benefits }] : []),
     ],
-    applyUrl: null,
+    applyUrl: p.sourceUrl || null,
     backHref: "/all-projects.html",
     backLabel: "All projects",
   };
@@ -73,7 +73,11 @@ async function loadRecord(kind, id) {
       return fromProject(item);
     }
     catch {
-      const project = PROJECTS.find((p) => p.id === id);
+      let project = PROJECTS.find((p) => p.id === id);
+      if (project) {
+        const res = await fetch(`/api/projects?id=${encodeURIComponent(id)}`);
+        if (res.ok) project = { ...project, ...(await res.json()).item };
+      }
       return project ? fromProject(project) : null;
     }
   }
@@ -141,6 +145,10 @@ function isSafeUrl(url) {
 }
 
 function renderAction(record) {
+  if (record.kind === "project" && record.applyUrl && isSafeUrl(record.applyUrl)) {
+    return `<h2>Official source</h2><p>Check the latest status on the publisher's page.</p>
+      <div class="detail__action-buttons"><a class="detail__btn detail__btn--primary" href="${escapeHtml(record.applyUrl)}" target="_blank" rel="noopener noreferrer">View source</a></div>`;
+  }
   if (!isLoggedIn()) {
     const verb = record.kind === "project" ? "Join" : "Apply";
     return `
