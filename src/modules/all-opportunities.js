@@ -17,6 +17,8 @@ const TYPE_OPTIONS = [
   ["grant", "Grants"],
   ["internship", "Internships"],
   ["job", "Jobs"],
+  ["scholarship", "Scholarships"],
+  ["training", "Training"],
 ];
 const STATUS_OPTIONS = [
   ["open", "Open now"],

@@ -29,6 +29,8 @@ export function renderOpportunities() {
             <button data-category="grant">Grants</button>
             <button data-category="fellowship">Fellowships</button>
             <button data-category="job">Jobs</button>
+            <button data-category="scholarship">Scholarships</button>
+            <button data-category="training">Training</button>
           </div>
           <span class="opportunities__tabs-chevron">›</span>
         </div>

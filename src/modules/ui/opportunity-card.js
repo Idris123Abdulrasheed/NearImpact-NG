@@ -38,6 +38,7 @@ export function renderOpportunityCard(opp) {
   return `
     <article class="opportunities__card">
       <div class="opportunities__card-content">
+        <span class="opportunities__thumb" aria-hidden="true">${icon(meta.icon)}${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>
         <span class="opportunities__badge opportunities__badge--${escapeHtml(opp.type)}">${escapeHtml(meta.label)}</span>
         <h3><a class="opportunities__card-title" href="${url}">${escapeHtml(opp.title)}</a></h3>
 

@@ -5,7 +5,7 @@ import { getAuthContext } from "../lib/api-auth.js";
 // THEN the database. DEVELOPERS NOTE at the bottom.
 
 // ① CONSTANTS:
-const TYPES = ["project", "volunteer", "internship", "training", "fellowship", "job", "grant"];
+const TYPES = ["project", "volunteer", "internship", "training", "fellowship", "job", "grant", "scholarship"];
 const MAX_SDGS = 3;
 
 // ② HELPERS:

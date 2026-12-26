@@ -3,6 +3,7 @@ import './styles/glass.css';
 import { renderMoreLink } from './ui/more-link.js';
 import { logout } from './auth.js';
 import { supabase } from './supabase.js';
+import { initCsvImport } from './admin-csv.js';
 import { apiFetch } from './data/api.js';
 import { renderLoader } from './ui/loader.js';
 import { escapeHtml } from './ui/escape-html.js';
@@ -32,6 +33,7 @@ function shell() {
           <button type="button" id="admin-refresh">Refresh</button>
         </div>
         <p class="admin-page__message" id="admin-message" role="status" aria-live="polite"></p>
+        <div id="admin-csv"></div>
         <section class="admin-page__records" id="admin-records">${renderLoader({ size: 'lg', variant: 'block', label: 'Loading…' })}</section>
       </div>
     </main>`;
@@ -120,9 +122,29 @@ function itemCard(r) {
     <details><summary>View details</summary>
       ${fields.filter(([, v]) => v).map(([k, v]) => `<p class="admin-record__body"><strong>${k}:</strong> ${escapeHtml(String(v))}</p>`).join('')}
       ${/^https?:\/\//i.test(link || '') ? `<p class="admin-record__body"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open source page</a></p>` : ''}
-      ${state.section === 'projects' && r.source_url ? `<div class="admin-record__actions"><button type="button" data-photo="${r.id}">Find photo</button></div><div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="240">` : ''}</div>` : ''}
+      <div class="admin-record__actions">
+        ${r.source_url ? `<button type="button" data-photo="${r.id}">Find photo</button>` : ''}
+        <a href="https://www.google.com/search?tbm=isch&tbs=il:cl&q=${encodeURIComponent(photoPrompt(r))}" target="_blank" rel="noopener noreferrer">Search Google Images</a></div>
+      <p class="admin-record__meta">Search words: ${escapeHtml(photoPrompt(r))}</p>
+      <p class="admin-record__meta">Right-click a picture, choose "Copy image address", paste it here:</p>
+      <input type="url" placeholder="https://…" aria-label="Image address"> <button type="button" data-paste="${r.id}">Preview</button>
+      <div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="200" referrerpolicy="no-referrer">` : ''}</div>
     </details></div>
     <div class="admin-record__actions">${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
+}
+const photoPrompt = (r) => [`"${r.title}"`, r.organisation, r.state, 'Nigeria'].filter(Boolean).join(' ');
+function previewPhoto(box, image, save) {
+  box.innerHTML = `<img alt="Preview" width="200" referrerpolicy="no-referrer"><p>Use only a picture of this listing that you are allowed to reuse.</p><button type="button" disabled>Use this photo</button>`;
+  const img = box.querySelector('img');
+  const use = box.querySelector('button');
+  img.onload = () => (use.disabled = false);
+  img.onerror = () => (box.textContent = 'That link is not a picture that can be shown. Copy the image address, not the page address.');
+  img.src = image;
+  use.onclick = async () => {
+    use.disabled = true;
+    try { await save(); use.textContent = 'Saved'; }
+    catch (error) { use.textContent = error.message; use.disabled = false; }
+  };
 }
 async function handleItem(button) {
   const message = document.getElementById('admin-message');
@@ -132,16 +154,15 @@ async function handleItem(button) {
   button.disabled = true;
   button.innerHTML = renderLoader({ size: 'sm', label: 'Working…' }) + ' Working…';
   try {
-    if (button.dataset.photo) {
+    if (button.dataset.paste) {
+      const image = button.previousElementSibling.value.trim();
+      if (!/^https:\/\//i.test(image)) throw new Error('Paste an address that starts with https://');
+      previewPhoto(button.nextElementSibling, image, () => save({ id: Number(button.dataset.paste), image }));
+    } else if (button.dataset.photo) {
       const id = Number(button.dataset.photo);
       const { image } = await request(`/api/admin/dashboard?table=${table}&photo=${id}`);
-      const box = button.parentElement.nextElementSibling;
-      box.innerHTML = `<img src="${escapeHtml(image)}" alt="Suggested photo" width="240"><p>Use it only if it shows this project and the site allows reuse.</p><button type="button">Use this photo</button>`;
-      box.querySelector('button').onclick = async (e) => {
-        e.target.disabled = true;
-        try { await save({ id, image }); e.target.textContent = 'Saved'; }
-        catch (error) { message.textContent = error.message; e.target.disabled = false; }
-      };
+      const box = button.closest('details').lastElementChild;
+      previewPhoto(box, image, () => save({ id, image }));
     } else {
       await save({ id: Number(button.dataset.item), status: button.dataset.status });
       renderStats(await request('/api/admin/dashboard'));
@@ -150,7 +171,7 @@ async function handleItem(button) {
     }
   } catch (error) {
     message.textContent = error.message;
-    alert(error.message);
+    alert(`${error.message}. You can use Search Google Images and paste a picture link instead.`);
   }
   button.disabled = false;
   button.textContent = text;
@@ -183,6 +204,14 @@ async function loadRecords() {
   const message = document.getElementById('admin-message');
   root.innerHTML = renderLoader({ size: 'lg', variant: 'block', label: 'Loading records…' });
   message.textContent = '';
+  const csv = document.getElementById('admin-csv');
+  csv.innerHTML = '';
+  if (['projects', 'opportunities'].includes(state.section)) {
+    const table = state.section;
+    initCsvImport(csv, table,
+      (rows) => request('/api/admin/dashboard', { method: 'POST', body: JSON.stringify({ table, rows }) }),
+      async (text) => { await loadRecords(); message.textContent = text; });
+  }
   const isList = ['projects', 'opportunities', 'subscribers'].includes(state.section);
   document.querySelector('.admin-page__filters').hidden = state.section === 'subscribers';
   if (isList) return loadList(root);
@@ -191,7 +220,7 @@ async function loadRecords() {
     const path = !isMaker ? '/api/admin/submissions' : '/api/admin/impactmakers';
     const key = !isMaker ? 'submissions' : 'impactmakers';
     const data = await request(`${path}?status=${encodeURIComponent(state.status)}`);
-    const opportunityTypes = ['fellowship', 'grant', 'internship', 'job'];
+    const opportunityTypes = ['fellowship', 'grant', 'internship', 'job', 'scholarship'];
     let records = data[key] || [];
     if (!isMaker) {
       records = records.filter((r) => opportunityTypes.includes(r.type) === (state.section === 'oppSubs'));
@@ -247,7 +276,7 @@ export async function initAdminDashboard() {
       await loadRecords();
       return;
     }
-    const item = event.target.closest('[data-item], [data-photo]');
+    const item = event.target.closest('[data-item], [data-photo], [data-paste]');
     if (item) return handleItem(item);
     const review = event.target.closest('[data-review]');
     if (!review) return;

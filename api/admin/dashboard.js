@@ -1,10 +1,12 @@
+import { checkRow } from '../../src/modules/admin-csv.js';
 import { requireAdmin } from '../../lib/api-auth.js';
 
 export default async function handler(req, res) {
-  if (!['GET', 'PATCH'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
+  if (!['GET', 'PATCH', 'POST'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
   const auth = await requireAdmin(req);
   if (auth.error) return res.status(auth.status).json({ error: auth.error });
   const client = auth.client;
+  if (req.method === 'POST') return importRows(client, req.body || {}, res);
   const input = req.method === 'PATCH' ? req.body || {} : req.query;
   if (req.method === 'PATCH' || input.photo) {
     const table = ['projects', 'opportunities'].includes(input.table) ? input.table : null;
@@ -13,7 +15,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return findPhoto(client, table, id, res);
     const change = {};
     if (['approved', 'rejected', 'pending'].includes(input.status)) change.status = input.status;
-    if (table === 'projects' && /^https:\/\//i.test(input.image || '')) change.image = input.image;
+    if (input.image && /^https:\/\//i.test(input.image || '')) change.image = input.image;
     if (!Object.keys(change).length) return res.status(400).json({ error: 'Nothing to change' });
     const { error } = await client.from(table).update(change).eq('id', id);
     if (error) return res.status(500).json({ error: 'Could not save' });
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
       count('projects', 'approved'),
       count('opportunities', 'approved'),
       byStatus('listing_submissions', ['project', 'volunteer', 'training']),
-      byStatus('listing_submissions', ['fellowship', 'grant', 'internship', 'job']),
+      byStatus('listing_submissions', ['fellowship', 'grant', 'internship', 'job', 'scholarship']),
       byStatus('impactmaker_profiles'),
       subscribersSince(),
       subscribersSince(weekAgo),
@@ -91,4 +93,33 @@ async function findPhoto(client, table, id, res) {
   } catch {
     return res.status(502).json({ error: 'The source site did not respond' });
   }
+}
+
+// CSV import: the same checks as the browser, one row at a time, always pending.
+async function importRows(client, { table, rows }, res) {
+  if (!['projects', 'opportunities'].includes(table) || !Array.isArray(rows) || rows.length > 200) {
+    return res.status(400).json({ error: 'Send up to 200 rows' });
+  }
+  let added = 0;
+  const problems = [];
+  for (const [i, r] of rows.entries()) {
+    let errors = checkRow(table, r);
+    if (!errors.length) {
+      const { count } = await client.from(table).select('id', { count: 'exact', head: true })
+        .eq('title', r.title).eq('source_url', r.source_url);
+      if (count) errors = ['already imported'];
+    }
+    if (!errors.length) {
+      const base = { title: r.title, organisation: r.organisation, state: r.state || null,
+        description: r.description, source_url: r.source_url, status: 'pending' };
+      const record = table === 'projects'
+        ? { ...base, lga: r.lga, types: ['project'], slug: `csv-${Date.now().toString(36)}-${i}` }
+        : { ...base, type: r.type, location: r.location, reward: r.reward, closes_on: r.closes_on || null, apply_url: r.source_url };
+      const { error } = await client.from(table).insert(record);
+      if (error) errors = [error.message];
+    }
+    if (errors.length) problems.push(`${r.title || 'Row ' + (i + 1)}: ${errors.join('; ')}`);
+    else added++;
+  }
+  return res.status(200).json({ added, problems });
 }

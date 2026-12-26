@@ -1,7 +1,7 @@
 import { createPublicClient } from "../lib/supabase.js";
 
 const LIMIT = 5;
-const OPPORTUNITY_TYPES = ["fellowship", "grant", "internship", "job"];
+const OPPORTUNITY_TYPES = ["fellowship", "grant", "internship", "job", "scholarship", "training"];
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {

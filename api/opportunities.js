@@ -5,7 +5,7 @@ import { createPublicClient } from "../lib/supabase.js";
 // DEVELOPERS NOTE at the bottom has the response shape and why it is coupled to the frontend.
 
 // ① CONFIG:
-const TYPES = ["fellowship", "grant", "internship", "job"];
+const TYPES = ["fellowship", "grant", "internship", "job", "scholarship", "training"];
 const STATUSES = ["open", "closed"];
 const DEFAULT_PAGE_SIZE = 6;
 const MAX_PAGE_SIZE = 24;
@@ -13,7 +13,7 @@ const MAX_STATE_LENGTH = 60;
 
 // Static SQL fragments only; every VALUE reaches MySQL through a ? placeholder.
 const LIST_COLUMNS =
-  "id, title, type, organisation, location, state, sdgs, reward, closesOn:closes_on";
+  "id, title, type, organisation, location, state, sdgs, reward, image, closesOn:closes_on";
 const DETAIL_COLUMNS = `${LIST_COLUMNS}, description, applyUrl:apply_url`;
 
 // ② HELPERS:

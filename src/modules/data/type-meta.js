@@ -10,6 +10,7 @@ export const TYPE_META = {
   training:   { label: "Training",   badge: "training",   img: "soft-pink",   icon: "megaphone" },
   fellowship: { label: "Fellowship", badge: "fellowship", img: "soft-cream",  icon: "cap" },
   job:        { label: "Job",        badge: "job",        img: "soft-blue",   icon: "briefcase" },
+  scholarship: { label: "Scholarship", badge: "scholarship", img: "soft-cream", icon: "cap" },
   grant:      { label: "Grant",      badge: "grant",       img: "soft-red",    icon: "coin" },
   project:    { label: "Project",    badge: "project",     img: "soft-blue",   icon: "sparkle" }
 };
