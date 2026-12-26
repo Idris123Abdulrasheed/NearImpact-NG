@@ -8,29 +8,32 @@ const FORMS = {
   partner: [['name', 'Name'], ['logo', 'Logo', 'image'], ['about', 'About', 'textarea'], ['url', 'Website (https://…)']],
   story: [['name', 'Person’s name'], ['role', 'Role and place'], ['outcome', 'Headline'], ['quote', 'Their words', 'textarea'], ['photo', 'Photo', 'image']],
   team: [['name', 'Name'], ['role', 'Role'], ['bio', 'About', 'textarea'], ['photo', 'Photo', 'image'], ['url', 'Profile link (https://…)']],
-  media: [['title', 'Title'], ['description', 'Description', 'textarea'], ['image', 'Picture', 'image'], ['video', 'Video link (optional)']],
+  media: [['title', 'Title'], ['description', 'Description', 'textarea'], ['image', 'Picture', 'image'], ['video', 'Video link (optional)'], ['activity', 'Belongs to activity', 'activity']],
+  activity: [['title', 'Title'], ['description', 'Description', 'textarea'], ['image', 'Main picture', 'image'], ['hours', 'Impact hours spent (total)', 'number']],
   impactmaker_profiles: [['full_name', 'Name'], ['role', 'Role'], ['organisation', 'Organisation'], ['location', 'Location'], ['bio', 'Bio', 'textarea'], ['position', 'Display order (1 shows first)', 'number'], ['status', 'Status', 'status']],
   projects: [['title', 'Title'], ['organisation', 'Organisation'], ['state', 'State'], ['lga', 'LGA'], ['description', 'Description', 'textarea'], ['benefits', 'Benefits']],
   opportunities: [['title', 'Title'], ['organisation', 'Organisation'], ['location', 'Location'], ['reward', 'Benefit'], ['closes_on', 'Closes on', 'date'], ['description', 'Description', 'textarea'], ['apply_url', 'Apply link']],
 };
-const isContent = (kind) => ['faq', 'partner', 'story', 'team', 'media'].includes(kind);
+const isContent = (kind) => ['faq', 'partner', 'story', 'team', 'media', 'activity'].includes(kind);
 
-function field([key, label, type = 'text'], value) {
+function field([key, label, type = 'text'], value, activities = []) {
   const v = escapeHtml(String(value ?? ''));
-  const input = type === 'textarea' ? `<textarea name="${key}" rows="5">${v}</textarea>`
+  const input = type === 'activity' ? `<select name="${key}"><option value="">None</option>${activities.map((a) => `<option value="${a.id}"${String(a.id) === String(value) ? ' selected' : ''}>${escapeHtml(a.data.title)}</option>`).join('')}</select>`
+    : type === 'textarea' ? `<textarea name="${key}" rows="5">${v}</textarea>`
     : type === 'status' ? `<select name="${key}">${['pending', 'approved', 'rejected'].map((s) => `<option${s === value ? ' selected' : ''}>${s}</option>`).join('')}</select>`
     : type === 'image' ? `<input type="url" name="${key}" value="${v}" placeholder="Paste a link, or upload below"><input type="file" accept="image/png,image/jpeg,image/webp" data-for="${key}">`
     : `<input type="${type}" name="${key}" value="${v}">`;
   return `<label>${label}${input}</label>`;
 }
 
-export function openEditor(kind, row, done) {
+export async function openEditor(kind, row, done) {
+  const { data: activities } = kind === 'media' ? await supabase.from('site_content').select('id,data').eq('kind', 'activity') : { data: [] };
   const content = isContent(kind);
   const values = content ? { ...row?.data, position: row?.position ?? 0 } : row;
   const fields = content ? [...FORMS[kind], ['position', 'Display order', 'number']] : FORMS[kind];
   const dialog = document.createElement('dialog');
   dialog.className = 'admin-editor';
-  dialog.innerHTML = `<form><h2>${row ? 'Edit' : 'Add new'}</h2>${fields.map((f) => field(f, values?.[f[0]])).join('')}
+  dialog.innerHTML = `<form><h2>${row ? 'Edit' : 'Add new'}</h2>${fields.map((f) => field(f, values?.[f[0]], activities || [])).join('')}
     <p role="status"></p><div><button type="submit">Save</button><button type="button" data-close>Cancel</button>
     ${content && row ? '<button type="button" data-delete class="is-danger">Delete</button>' : ''}</div></form>`;
   document.body.append(dialog);

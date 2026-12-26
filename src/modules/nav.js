@@ -1,3 +1,4 @@
+import { supabase } from "./supabase.js";
 // Stuck on something below? Check DEVELOPERS NOTE at the bottom,
 // it probably already answers it.
 
@@ -55,7 +56,7 @@ const DRAWER_MENU = [
     type: "group",
     label: "What We Do",
     items: [
-      { label: "Our Activities & Projects", href: "/all-projects.html" },
+      { label: "Our Activities & Projects", href: "/activities.html" },
       { label: "Our Partners", href: "/#partners" },
     ],
   },
@@ -247,6 +248,12 @@ const syncAuthUi = () => {
   nav.querySelectorAll("[data-user-initials]").forEach((el) => (el.textContent = getInitials(user.name)));
   nav.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = user.name));
   nav.querySelectorAll("[data-user-email]").forEach((el) => (el.textContent = user.email));
+
+  // Only administrators see the dashboard link; the server still checks every request.
+  setTimeout(async () => {
+    const { data } = (await supabase?.rpc("is_nearimpact_admin")) || {};
+    nav.querySelectorAll("[data-admin-link]").forEach((el) => (el.hidden = data !== true));
+  });
 };
 
 // ⑧ ACTIVE LINK:
@@ -561,6 +568,7 @@ const renderDrawerFooter = () => `
           <strong data-user-name></strong>
           <span data-user-email></span>
         </div>
+        <a class="nav__account-item" href="/admin.html" data-admin-link hidden><span>Admin dashboard</span></a>
         <a class="nav__account-item" href="/list-project.html">
           <span aria-hidden="true">${icon("sparkle")}</span>
           <span>List Your Project</span>

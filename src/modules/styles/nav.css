@@ -997,3 +997,5 @@ a.nav__sub-link:hover {
     backdrop-filter: none;
   }
 }
+
+.nav__account-item[hidden]{display:none}

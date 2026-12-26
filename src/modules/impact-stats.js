@@ -9,7 +9,7 @@ const STATS = [
   { value: 0, suffix: "", label: "Active Projects and Opportunities" },
   { value: 0, suffix: "", label: "Impact Makers", format: "compact" },
   // TODO: confirm the real Impact Hours figure -- 45,000 is a placeholder.
-  { value: 45000, suffix: "+", label: "Impact Hours", format: "compact" },
+  { value: 0, suffix: "", label: "Impact Hours", format: "compact" },
 ];
 
 // ② RENDERING:
@@ -83,8 +83,10 @@ async function loadCounts() {
   if (!supabase) return;
   const count = async (table) => (await supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "approved")).count || 0;
   const [projects, opportunities, makers] = await Promise.all(["projects", "opportunities", "impactmaker_profiles"].map(count));
+  const { data } = await supabase.from("site_content").select("data").eq("kind", "activity").eq("visible", true);
+  const hours = (data || []).reduce((sum, row) => sum + (Number(row.data.hours) || 0), 0);
   const boxes = document.querySelectorAll(".impact-stats__stat");
-  [projects + opportunities, makers].forEach((value, i) => {
+  [projects + opportunities, makers, hours].forEach((value, i) => {
     if (!boxes[i]) return;
     boxes[i].dataset.target = value;
     animateStat(boxes[i]);
