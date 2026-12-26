@@ -31,6 +31,8 @@ function shell() {
           <button type="button" data-section="faq">FAQ</button>
           <button type="button" data-section="partner">Partners</button>
           <button type="button" data-section="story">Success stories</button>
+          <button type="button" data-section="team">Team</button>
+          <button type="button" data-section="media">Gallery</button>
         </nav>
         <div class="admin-page__filters">
           <label for="admin-status">Status</label>
@@ -216,7 +218,7 @@ async function loadRecords() {
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
   csv.innerHTML = '';
-  if (['impactmaker_profiles', 'faq', 'partner', 'story'].includes(state.section)) {
+  if (['impactmaker_profiles', 'faq', 'partner', 'story', 'team', 'media'].includes(state.section)) {
     document.querySelector('.admin-page__filters').hidden = true;
     return loadEditable(root, state.section);
   }

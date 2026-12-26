@@ -7,11 +7,13 @@ const FORMS = {
   faq: [['q', 'Question'], ['a', 'Answer', 'textarea']],
   partner: [['name', 'Name'], ['logo', 'Logo', 'image'], ['about', 'About', 'textarea'], ['url', 'Website (https://…)']],
   story: [['name', 'Person’s name'], ['role', 'Role and place'], ['outcome', 'Headline'], ['quote', 'Their words', 'textarea'], ['photo', 'Photo', 'image']],
+  team: [['name', 'Name'], ['role', 'Role'], ['bio', 'About', 'textarea'], ['photo', 'Photo', 'image'], ['url', 'Profile link (https://…)']],
+  media: [['title', 'Title'], ['description', 'Description', 'textarea'], ['image', 'Picture', 'image'], ['video', 'Video link (optional)']],
   impactmaker_profiles: [['full_name', 'Name'], ['role', 'Role'], ['organisation', 'Organisation'], ['location', 'Location'], ['bio', 'Bio', 'textarea'], ['position', 'Display order (1 shows first)', 'number'], ['status', 'Status', 'status']],
   projects: [['title', 'Title'], ['organisation', 'Organisation'], ['state', 'State'], ['lga', 'LGA'], ['description', 'Description', 'textarea'], ['benefits', 'Benefits']],
   opportunities: [['title', 'Title'], ['organisation', 'Organisation'], ['location', 'Location'], ['reward', 'Benefit'], ['closes_on', 'Closes on', 'date'], ['description', 'Description', 'textarea'], ['apply_url', 'Apply link']],
 };
-const isContent = (kind) => ['faq', 'partner', 'story'].includes(kind);
+const isContent = (kind) => ['faq', 'partner', 'story', 'team', 'media'].includes(kind);
 
 function field([key, label, type = 'text'], value) {
   const v = escapeHtml(String(value ?? ''));
@@ -81,7 +83,7 @@ export async function loadEditable(root, kind) {
   if (error) { root.textContent = error.message; return; }
   const reload = () => loadEditable(root, kind);
   root.innerHTML = `${content ? '<p class="admin-page__empty">Once you add one item here, your list replaces the built-in one.</p><button type="button" class="admin-add">+ Add new</button>' : ''}
-    ${data.map((r, i) => `<article class="admin-record"><div class="admin-record__main"><h2>${escapeHtml(content ? r.data.q || r.data.name : r.full_name)}</h2></div>
+    ${data.map((r, i) => `<article class="admin-record"><div class="admin-record__main"><h2>${escapeHtml(content ? r.data.q || r.data.name || r.data.title : r.full_name)}</h2></div>
       <div class="admin-record__actions"><button type="button" data-edit="${i}">Edit</button></div></article>`).join('')}`;
   root.querySelector('.admin-add')?.addEventListener('click', () => openEditor(kind, null, reload));
   root.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => openEditor(kind, data[b.dataset.edit], reload)));

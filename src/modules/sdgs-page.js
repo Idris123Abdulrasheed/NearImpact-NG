@@ -74,6 +74,7 @@ function statsHtml() {
     { value: "193", label: "countries agreed" },
     { value: "17", label: "goals" },
     { value: "169", label: "targets" },
+    { value: "143rd", label: "Nigeria’s SDG Index rank of 169 (2026)" },
     {
       value: String(AGENDA_END),
       label: yearsLeft > 0 ? `${yearsLeft} year${yearsLeft === 1 ? "" : "s"} left` : "deadline reached",

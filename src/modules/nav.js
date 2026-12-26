@@ -46,7 +46,7 @@ const DRAWER_MENU = [
     label: "Who We Are",
     items: [
       { key: "about", label: "About NearImpact Nigeria", href: "/about.html" },
-      { label: "Meet Our Team" },
+      { label: "Meet Our Team", href: "/team.html" },
       { label: "Contact Us", href: "/about.html#get-in-touch" },
     ],
   },
@@ -75,8 +75,8 @@ const DRAWER_MENU = [
     type: "group",
     label: "Media & Gallery",
     items: [
-      { label: "Pictures" },
-      { label: "Videos" },
+      { label: "Pictures", href: "/gallery.html" },
+      { label: "Videos", href: "/gallery.html" },
       // though our footer's newsletter field exists on every page
       { label: "Our Newsletter", href: "#footer-newsletter-email" },
     ],

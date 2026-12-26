@@ -57,6 +57,8 @@ export default defineConfig({
         detail: page("./detail.html"),
         sdgs: page("./sdgs.html"), 
         sdg: page("./sdg.html"),
+        team: page("./team.html"),
+        gallery: page("./gallery.html"),
       },
     },
   },

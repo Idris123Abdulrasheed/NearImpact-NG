@@ -1,3 +1,4 @@
+import { supabase } from "./supabase.js";
 import "./styles/impact-stats.css";
 
 // If the "replay every scroll" behavior or the WeakMap below seems
@@ -5,8 +6,8 @@ import "./styles/impact-stats.css";
 
 // ① STATS DATA:
 const STATS = [
-  { value: 108, suffix: "+", label: "Active Projects" },
-  { value: 650, suffix: "+", label: "Impact Makers", format: "compact" },
+  { value: 0, suffix: "", label: "Active Projects and Opportunities" },
+  { value: 0, suffix: "", label: "Impact Makers", format: "compact" },
   // TODO: confirm the real Impact Hours figure -- 45,000 is a placeholder.
   { value: 45000, suffix: "+", label: "Impact Hours", format: "compact" },
 ];
@@ -77,7 +78,21 @@ function animateStat(el) {
 }
 
 // ⑤ INITIALIZATION:
+// The first two numbers are live counts of approved records.
+async function loadCounts() {
+  if (!supabase) return;
+  const count = async (table) => (await supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "approved")).count || 0;
+  const [projects, opportunities, makers] = await Promise.all(["projects", "opportunities", "impactmaker_profiles"].map(count));
+  const boxes = document.querySelectorAll(".impact-stats__stat");
+  [projects + opportunities, makers].forEach((value, i) => {
+    if (!boxes[i]) return;
+    boxes[i].dataset.target = value;
+    animateStat(boxes[i]);
+  });
+}
+
 export function initImpactStats() {
+  loadCounts();
   const section = document.querySelector(".impact-stats");
   if (!section) return;
 

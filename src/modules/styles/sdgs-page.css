@@ -259,3 +259,6 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Softer versions of the official goal colours */
+.sdgs-page [style*="--sdg-color"]{filter:saturate(.72) brightness(1.06)}

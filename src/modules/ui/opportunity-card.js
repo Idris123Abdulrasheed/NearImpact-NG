@@ -36,21 +36,13 @@ export function renderOpportunityCard(opp) {
   const url = detailUrl("opportunity", opp.id);
 
   return `
-    <article class="opportunities__card">
+    <article class="opportunities__card opportunities__card--cover">
+      ${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
       <div class="opportunities__card-content">
-        <span class="opportunities__thumb" aria-hidden="true">${icon(meta.icon)}${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>
         <span class="opportunities__badge opportunities__badge--${escapeHtml(opp.type)}">${escapeHtml(meta.label)}</span>
         <h3><a class="opportunities__card-title" href="${url}">${escapeHtml(opp.title)}</a></h3>
-
-        <div class="opportunities__card-details">
-          <span class="align__icon">${icon("location")} ${escapeHtml(opp.location || "Nigeria")}</span>
-          <span class="align__icon">${icon("hourglass")} ${escapeHtml(formatClosing(opp.closesOn))}</span>
-        </div>
-
-        <div class="opportunities__card-footer">
-          <strong>${escapeHtml(opp.reward || "")}</strong>
-          <a href="${url}">Apply</a>
-        </div>
+        <p>${escapeHtml(opp.location || "Nigeria")} · ${escapeHtml(formatClosing(opp.closesOn))}</p>
+        <div class="opportunities__card-footer"><strong>${escapeHtml(opp.reward || "")}</strong><a href="${url}">View</a></div>
       </div>
     </article>
   `;
