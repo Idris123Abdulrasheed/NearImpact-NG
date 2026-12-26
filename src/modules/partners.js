@@ -70,7 +70,11 @@ function showPartner(p) {
   dialog.style.cssText = "width:min(24rem,90vw);padding:1.5rem;border:0;border-radius:18px;text-align:center";
   const site = /^https:\/\//i.test(p.url || "");
   dialog.innerHTML = `<img src="${p.logo}" alt="" style="max-width:140px;max-height:90px"><h3>${p.name}</h3><p>${p.about || "A NearImpact partner and supporter."}</p>
-    ${site ? `<p>Would you like to visit their page?</p><a href="${p.url}" target="_blank" rel="noopener noreferrer">Yes, visit page</a> · ` : ""}<button type="button">Close</button>`;
+    ${site ? `<p>Would you like to visit their page?</p><a href="${p.url}" target="_blank" rel="noopener noreferrer">Yes, visit their website</a>` : ""}<button type="button" aria-label="Close" style="position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;cursor:pointer;color:inherit">×</button>`;
+  dialog.onclick = (e) => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  };
   dialog.querySelector("button").onclick = () => dialog.close();
   dialog.onclose = () => dialog.remove();
   document.body.append(dialog);

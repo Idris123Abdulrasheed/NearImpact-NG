@@ -52,7 +52,7 @@ function renderDropdownItems() {
     </div>
     ${adminLink}
     <a class="user-menu__dropdown-item" href="/list-project.html">
-      <span class="user-menu__item-icon">${icon("sparkle")}</span>
+      <span class="user-menu__item-icon">${icon("plus")}</span>
       <span class="user-menu__item-label">List Your Project</span>
     </a>
     <button class="user-menu__dropdown-item" data-action="sign-out" type="button">

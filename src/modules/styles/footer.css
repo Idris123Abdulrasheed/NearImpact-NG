@@ -346,3 +346,10 @@
   text-transform: uppercase;
   color: var(--canopy-light);
 }
+
+@media(min-width:900px){
+  .footer__wrap{max-width:1180px;margin-inline:auto;padding-inline:2rem}
+  .footer__grid{display:grid;grid-template-columns:minmax(260px,1.6fr) repeat(auto-fit,minmax(140px,1fr));gap:2.5rem;align-items:start}
+  .footer__newsletter{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center;padding-top:2rem;border-top:1px solid rgba(128,128,128,.3)}
+  .footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+}

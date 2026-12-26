@@ -60,9 +60,10 @@ export default async function handler(req, res) {
 
   try {
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const activities = (await client.from('site_content').select('data').eq('kind', 'activity')).data || [];
     const [projects, opportunities, projectSubs, oppSubs, impactmakers, subscribers, thisWeek] = await Promise.all([
-      count('projects', 'approved'),
-      count('opportunities', 'approved'),
+      byStatus('projects'),
+      byStatus('opportunities'),
       byStatus('listing_submissions', ['project', 'volunteer', 'training']),
       byStatus('listing_submissions', ['fellowship', 'grant', 'internship', 'job', 'scholarship']),
       byStatus('impactmaker_profiles'),
@@ -70,6 +71,7 @@ export default async function handler(req, res) {
       subscribersSince(weekAgo),
     ]);
     return res.status(200).json({
+      activities: activities.length, hours: activities.reduce((n, a) => n + (Number(a.data.hours) || 0), 0),
       projects, opportunities, projectSubs, oppSubs, impactmakers, subscribers, thisWeek,
     });
   } catch (error) {

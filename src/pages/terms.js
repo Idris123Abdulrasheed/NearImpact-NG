@@ -7,7 +7,7 @@ const email = `<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`;
 
 mountDocPage({
   title: "Terms of Use",
-  updated: "2 October 2026",
+  updated: "26 December 2026",
   intro:
     "These terms apply when you use the NearImpact Nigeria website. By using it, you agree to them. If you don't agree, please don't use the site.",
   sections: [
@@ -96,6 +96,11 @@ mountDocPage({
       paragraphs: [
         "We may update these terms as the platform grows. The date at the top shows the latest version, and continuing to use the site means you accept the update.",
       ],
+    },
+    {
+      id: "listings",
+      heading: "Listings from other organisations",
+      paragraphs: ["Many projects and opportunities come from public sources or community submissions. NearImpact is not the organiser unless stated. Confirm dates, eligibility and requirements on the official page before you apply, and never pay a fee to a person claiming to represent a listing without verifying it."],
     },
     {
       id: "contact",

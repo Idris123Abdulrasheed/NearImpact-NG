@@ -100,10 +100,16 @@ export function initMap() {
   const container = document.getElementById("leaflet-map");
   if (!container) return;
   map = L.map(container, {
+    minZoom: 6,
+    zoomSnap: 0.5,
+    maxBounds: [[3.5, 2.0], [14.5, 15.3]],
+    maxBoundsViscosity: 1,
     scrollWheelZoom: false,
     dragging: !isTouchDevice() // phones start with one-finger drag off
   }).setView(NIGERIA_CENTER, DEFAULT_ZOOM);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    bounds: [[3.5, 2.0], [14.5, 15.3]],
+    detectRetina: true,
     attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 18
   }).addTo(map);

@@ -14,7 +14,7 @@ import { renderMoreLink } from "./ui/more-link.js";
 const PREVIEW_COUNT = 4;
 const ALL_PAGE = "/all-projects.html";
 
-const FILTER_TYPES = ["all", "volunteer", "internship", "training", "fellowship"];
+const FILTER_TYPES = ["all", "internship", "training", "fellowship", "volunteer"];
 
 // ② RENDERING — SHELL:
 export function renderProjectList() {

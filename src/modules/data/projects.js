@@ -33,7 +33,14 @@ async function loadProjects() {
   }));
 }
 
-export const PROJECTS = await loadProjects();
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem("ni-projects")); } catch {}
+const fresh = loadProjects().then((items) => {
+  try { if (items.length) localStorage.setItem("ni-projects", JSON.stringify(items)); } catch {}
+  return items;
+});
+// Returning visitors see the saved list at once; it refreshes for the next view.
+export const PROJECTS = saved?.length ? saved : await fresh;
 
 export { STATE_LGAS } from "./state-lgas.js";
 

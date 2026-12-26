@@ -9,7 +9,7 @@ const email = `<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`;
 
 mountDocPage({
   title: "Privacy Policy",
-  updated: "17 October 2026",
+  updated: "26 December 2026",
   intro:
     "This policy explains what personal information NearImpact Nigeria collects when you use this website, why we collect it, and the choices you have.",
   sections: [
@@ -94,6 +94,16 @@ mountDocPage({
       paragraphs: [
         "When we change this policy we will update the date at the top of this page.",
       ],
+    },
+    {
+      id: "services",
+      heading: "Services we rely on",
+      paragraphs: ["NearImpact stores accounts and content with Supabase and is hosted on Vercel. Maps load from OpenStreetMap, videos may play from YouTube, and some pictures load from other websites. These services receive technical details such as your IP address. Your browser also keeps a copy of public listings so pages open faster."],
+    },
+{
+      id: "photos",
+      heading: "Names, photos and stories",
+      paragraphs: ["Team profiles, stories, photos and videos may identify people. If you appear on NearImpact and want your content corrected or removed, contact us using the details below."],
     },
     {
       id: "contact",

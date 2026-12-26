@@ -14,7 +14,7 @@ export function projectDetailUrl(id) {
 // ② RENDERING — CARD:
 // project.distanceKm exists only on the homepage when a location is set.
 export function renderProjectCard(project, { selected = false } = {}) {
-  const meta = getTypeMeta(project.types[0]);
+  const meta = getTypeMeta(project.types.includes(activeType()) ? activeType() : project.types[0]);
   // "Eti-Osa, Lagos": the state tells visitors where an unfamiliar LGA is.
   const placeLabel = `${escapeHtml(project.lga)}, ${escapeHtml(project.state)}`;
   const distanceMarkup =
@@ -115,3 +115,7 @@ export function bindProjectCardActions(grid, { onSelect } = {}) {
   All classes belong to the "project-list" block; see the glossary in
   project-list.js.
 */
+// The type tab chosen on the page, so a card is labelled with what the person picked.
+function activeType() {
+  return document.querySelector("button[data-type].active")?.dataset.type;
+}

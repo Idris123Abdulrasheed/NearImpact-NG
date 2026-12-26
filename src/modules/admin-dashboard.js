@@ -56,13 +56,17 @@ async function request(url, options) {
 
 function renderStats(stats) {
   const cards = [
-    ['Pending projects', stats.projectSubs.pending, 'projectSubs'],
-    ['Pending opportunities', stats.oppSubs.pending, 'oppSubs'],
-    ['Pending impactmakers', stats.impactmakers.pending, 'impactmakers'],
+    ['Projects waiting', stats.projects.pending, 'projects'],
+    ['Opportunities waiting', stats.opportunities.pending, 'opportunities'],
+    ['Website submissions waiting', stats.projectSubs.pending + stats.oppSubs.pending, 'projectSubs'],
+    ['Impactmakers waiting', stats.impactmakers.pending, 'impactmakers'],
+    ['Published projects', stats.projects.approved, 'projects'],
+    ['Published opportunities', stats.opportunities.approved, 'opportunities'],
+    ['Activities', stats.activities, 'activity'],
+    ['Impact hours', stats.hours, 'activity'],
     ['Subscribers', stats.subscribers, 'subscribers'],
-    ['Published projects', stats.projects, 'projects'],
-    ['Published opportunities', stats.opportunities, 'opportunities'],
   ];
+
   // A tilted pie drawn with CSS only. slices = [[name, value, colour], ...]
   const pie = (label, slices) => {
     const total = slices.reduce((sum, [, value]) => sum + value, 0);
@@ -86,8 +90,8 @@ function renderStats(stats) {
     ).join('') +
     `<div class="admin-chart">${
       pie('Subscribers', [['this week', stats.thisWeek, 'indigo'], ['earlier', stats.subscribers - stats.thisWeek, 'sun']]) +
-      pie('Project submissions', reviews(stats.projectSubs)) +
-      pie('Opportunity submissions', reviews(stats.oppSubs)) +
+      pie('Projects', reviews(stats.projects)) +
+      pie('Opportunities', reviews(stats.opportunities)) +
       pie('Impactmaker applications', reviews(stats.impactmakers))
     }</div>`;
 }
@@ -105,6 +109,7 @@ async function loadList(root) {
         openEditor(state.section, items.find((r) => r.id === Number(b.dataset.edit)), loadRecords)));
       return;
     }
+    csvDownload(items);
     const columns = state.section === 'subscribers'
       ? ['email', 'created_at']
       : ['title', 'organisation', state.section === 'projects' ? 'state' : 'location', 'status', 'created_at'];
@@ -121,6 +126,15 @@ async function loadList(root) {
 
 // A research record: open the details, check the source, then publish.
 const sameKey = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function csvDownload(items) {
+  const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const text = [Object.keys(items[0] || {}), ...items.map((r) => Object.values(r))].map((row) => row.map(cell).join(',')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  link.download = 'subscribers.csv';
+  link.textContent = 'Download subscribers (CSV)';
+  document.getElementById('admin-csv').replaceChildren(link);
+}
 function itemCard(r, all) {
   const twins = all.filter((o) => o.id !== r.id && (sameKey(o.title) === sameKey(r.title) || (r.apply_url && state.section === 'opportunities' && o.apply_url === r.apply_url && o.organisation === r.organisation)));
   const fields = [['Place', [r.lga, r.location, r.state].filter(Boolean).join(', ')], ['Type', r.type || r.types?.join(', ')],

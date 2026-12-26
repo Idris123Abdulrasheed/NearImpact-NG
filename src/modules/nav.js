@@ -570,7 +570,7 @@ const renderDrawerFooter = () => `
         </div>
         <a class="nav__account-item" href="/admin.html" data-admin-link hidden><span>Admin dashboard</span></a>
         <a class="nav__account-item" href="/list-project.html">
-          <span aria-hidden="true">${icon("sparkle")}</span>
+          <span aria-hidden="true">${icon("plus")}</span>
           <span>List Your Project</span>
         </a>
         <button type="button" class="nav__account-item" data-nav-action="logout">
