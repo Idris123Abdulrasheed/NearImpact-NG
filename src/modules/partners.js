@@ -11,7 +11,8 @@ const HOLD_RESUME_MS = 1500;
 
 // ② PARTNERS DATA:
 // Our logo images stay as clean placeholder, no confirmed agreement yet.
-const PARTNERS = [
+import { siteContent } from "./data/site-content.js";
+const BUILT_IN = [
   { name: "SDGs", logo: "/partners/sdgs.png" },
   { name: "ENVIRONMENTAL", logo: "/partners/environmental.png" },
   { name: "GREEN", logo: "/partners/green.png" },
@@ -22,6 +23,8 @@ const PARTNERS = [
 // ③ RENDERING:
 // Only the very first logo group is announced; every repeat is hidden from
 // screen readers (empty alt + aria-hidden) so each partner is read once.
+const PARTNERS = siteContent("partner", BUILT_IN);
+
 function renderTile(p, isCopy) {
   if (p.placeholder) {
     return `
@@ -31,7 +34,7 @@ function renderTile(p, isCopy) {
     `;
   }
   return `
-    <div class="partners__tile${isCopy ? " partners__tile--copy" : ""}"${isCopy ? ' aria-hidden="true"' : ""}>
+    <div data-partner="${PARTNERS.indexOf(p)}" style="cursor:pointer" class="partners__tile${isCopy ? " partners__tile--copy" : ""}"${isCopy ? ' aria-hidden="true"' : ""}>
       <img src="${p.logo}" alt="${isCopy ? "" : p.name}" loading="lazy" />
     </div>
   `;
@@ -62,7 +65,23 @@ export function renderPartners() {
 
 // ④ INITIALIZATION:
 // Reduced motion: nothing drifts; css shows one plain wrapped group of logos.
+function showPartner(p) {
+  const dialog = document.createElement("dialog");
+  dialog.style.cssText = "width:min(24rem,90vw);padding:1.5rem;border:0;border-radius:18px;text-align:center";
+  const site = /^https:\/\//i.test(p.url || "");
+  dialog.innerHTML = `<img src="${p.logo}" alt="" style="max-width:140px;max-height:90px"><h3>${p.name}</h3><p>${p.about || "A NearImpact partner and supporter."}</p>
+    ${site ? `<p>Would you like to visit their page?</p><a href="${p.url}" target="_blank" rel="noopener noreferrer">Yes, visit page</a> · ` : ""}<button type="button">Close</button>`;
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 export function initPartners() {
+  document.getElementById("partners")?.addEventListener("click", (e) => {
+    const tile = e.target.closest("[data-partner]");
+    if (tile) showPartner(PARTNERS[tile.dataset.partner]);
+  });
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const row = document.querySelector(".partners__track-outer");
   if (!row) return;

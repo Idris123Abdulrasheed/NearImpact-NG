@@ -204,6 +204,7 @@ async function handleGet(req, res) {
     const { data: rows, error } = await table
       .select("slug, full_name, sdg, photo_path")
       .eq("status", "approved")
+      .order("position")
       .order("id")
       .limit(LIST_LIMIT);
     if (error) throw error;

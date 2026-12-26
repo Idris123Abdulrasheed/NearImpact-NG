@@ -3,7 +3,8 @@ import "./styles/faq.css";
 // explains why it is our deliberate choice.
 
 // ① FAQ DATA:
-const faqItems = [
+import { siteContent } from "./data/site-content.js";
+const builtIn = [
   {
     q: "What is NearImpact Nigeria?",
     a: "NearImpact Nigeria is a platform that helps people discover sustainability projects, volunteer opportunities, grants, fellowships, internships and impactmakers working on meaningful impact across communities."
@@ -55,6 +56,8 @@ const faqItems = [
 ];
 
 // ② RENDERING:
+const faqItems = siteContent("faq", builtIn);
+
 export function renderFaq() {
   return `
     <section class="faq" id="faq">

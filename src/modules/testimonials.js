@@ -17,7 +17,8 @@ const COPIES = 3;
 
 // ② STORIES DATA:
 // "outcome" is the one-line result skimmers read first. Edit these freely.
-const STORIES = [
+import { siteContent } from "./data/site-content.js";
+const BUILT_IN = [
   {
     outcome: "Volunteers found, locally",
     quote: "NearImpact helped us find volunteers in our own community and grow our clean-up campaign faster than we expected.",
@@ -85,6 +86,7 @@ const STORIES = [
     avatarClass: "blue",
   },
 ];
+const STORIES = siteContent("story", BUILT_IN);
 
 // Row two starts halfway round the list so the two rows never show the same card at once.
 const ROW_TWO_OFFSET = Math.floor(STORIES.length / 2);
@@ -105,7 +107,7 @@ function cardHtml(story) {
       <h3 class="testimonials__outcome">${story.outcome}</h3>
       <p>${story.quote}</p>
       <div class="testimonials__person">
-        <div class="testimonials__avatar${story.avatarClass ? " testimonials__avatar--" + story.avatarClass : ""}">${story.initials}</div>
+        <div class="testimonials__avatar${story.avatarClass ? " testimonials__avatar--" + story.avatarClass : ""}">${story.photo ? `<img src="${story.photo}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : story.initials || story.name.slice(0, 2).toUpperCase()}</div>
         <div>
           <strong>${story.name}</strong>
           <span>${story.role}</span>

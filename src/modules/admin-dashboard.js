@@ -4,6 +4,7 @@ import { renderMoreLink } from './ui/more-link.js';
 import { logout } from './auth.js';
 import { supabase } from './supabase.js';
 import { initCsvImport } from './admin-csv.js';
+import { loadEditable, openEditor } from './admin-editor.js';
 import { apiFetch } from './data/api.js';
 import { renderLoader } from './ui/loader.js';
 import { escapeHtml } from './ui/escape-html.js';
@@ -26,6 +27,10 @@ function shell() {
           <button type="button" data-section="projects">All projects</button>
           <button type="button" data-section="opportunities">All opportunities</button>
           <button type="button" data-section="subscribers">Subscribers</button>
+          <button type="button" data-section="impactmaker_profiles">Edit impactmakers</button>
+          <button type="button" data-section="faq">FAQ</button>
+          <button type="button" data-section="partner">Partners</button>
+          <button type="button" data-section="story">Success stories</button>
         </nav>
         <div class="admin-page__filters">
           <label for="admin-status">Status</label>
@@ -91,8 +96,10 @@ async function loadList(root) {
     if (state.section !== 'subscribers') {
       const shown = items.filter((r) => state.status === 'all' || r.status === state.status);
       root.innerHTML = shown.length
-        ? `<p class="admin-page__empty">${shown.length} record(s)</p>` + shown.map(itemCard).join('')
+        ? `<p class="admin-page__empty">${shown.length} record(s)</p>` + shown.map((r) => itemCard(r, items)).join('')
         : '<p class="admin-page__empty">No records in this view.</p>';
+      root.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () =>
+        openEditor(state.section, items.find((r) => r.id === Number(b.dataset.edit)), loadRecords)));
       return;
     }
     const columns = state.section === 'subscribers'
@@ -110,7 +117,9 @@ async function loadList(root) {
 }
 
 // A research record: open the details, check the source, then publish.
-function itemCard(r) {
+const sameKey = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function itemCard(r, all) {
+  const twins = all.filter((o) => o.id !== r.id && (sameKey(o.title) === sameKey(r.title) || (r.apply_url && state.section === 'opportunities' && o.apply_url === r.apply_url && o.organisation === r.organisation)));
   const fields = [['Place', [r.lga, r.location, r.state].filter(Boolean).join(', ')], ['Type', r.type || r.types?.join(', ')],
     ['Closes', r.closes_on], ['Benefit', r.reward || r.benefits], ['Description', r.description], ['Check before approving', r.source_note]];
   const link = r.source_url || r.apply_url;
@@ -119,6 +128,7 @@ function itemCard(r) {
   return `<article class="admin-record"><div class="admin-record__main">
     <div class="admin-record__top"><h2>${escapeHtml(r.title)}</h2><span class="admin-record__status admin-record__status--${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></div>
     <p class="admin-record__meta">${escapeHtml(r.organisation || '')}</p>
+    ${twins.length ? `<p class="admin-record__warning">Possible duplicate of ${twins.length} record(s): ${twins.map((t) => escapeHtml(t.status)).join(', ')}. Compare before approving.</p>` : ''}
     <details><summary>View details</summary>
       ${fields.filter(([, v]) => v).map(([k, v]) => `<p class="admin-record__body"><strong>${k}:</strong> ${escapeHtml(String(v))}</p>`).join('')}
       ${/^https?:\/\//i.test(link || '') ? `<p class="admin-record__body"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open source page</a></p>` : ''}
@@ -130,7 +140,7 @@ function itemCard(r) {
       <input type="url" placeholder="https://…" aria-label="Image address"> <button type="button" data-paste="${r.id}">Preview</button>
       <div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="200" referrerpolicy="no-referrer">` : ''}</div>
     </details></div>
-    <div class="admin-record__actions">${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
+    <div class="admin-record__actions"><button type="button" data-edit="${r.id}">Edit</button>${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
 }
 const photoPrompt = (r) => [`"${r.title}"`, r.organisation, r.state, 'Nigeria'].filter(Boolean).join(' ');
 function previewPhoto(box, image, save) {
@@ -206,6 +216,10 @@ async function loadRecords() {
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
   csv.innerHTML = '';
+  if (['impactmaker_profiles', 'faq', 'partner', 'story'].includes(state.section)) {
+    document.querySelector('.admin-page__filters').hidden = true;
+    return loadEditable(root, state.section);
+  }
   if (['projects', 'opportunities'].includes(state.section)) {
     const table = state.section;
     initCsvImport(csv, table,

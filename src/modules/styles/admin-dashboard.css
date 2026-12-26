@@ -47,3 +47,20 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
 .admin-table table{width:100%;border-collapse:collapse;font-size:.9rem}
 .admin-table th,.admin-table td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--line)}
 .admin-table th{text-transform:capitalize;color:var(--muted)}
+
+.admin-page__tabs{flex-wrap:wrap}
+#admin-csv:not(:empty){margin:0 0 1rem;padding:1.25rem;border:2px dashed var(--line);border-radius:16px;background:var(--white)}
+#admin-csv p{margin:0 0 .75rem}
+#admin-csv a,.admin-record details a{display:inline-block;margin:.25rem .4rem .25rem 0;padding:.5rem .9rem;border:1px solid var(--canopy);border-radius:999px;color:var(--canopy);font-weight:600;font-size:.85rem;text-decoration:none}
+.admin-record details{margin-top:.75rem}
+.admin-record summary{cursor:pointer;font-weight:700;color:var(--canopy)}
+.admin-record details input[type=url],.admin-editor input,.admin-editor textarea,.admin-editor select{box-sizing:border-box;width:100%;max-width:100%;margin:.35rem 0;padding:.7rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font:inherit}
+#admin-csv input::file-selector-button,#admin-csv button,.admin-record details button,.admin-add,.admin-editor button{padding:.6rem 1.1rem;border:0;border-radius:999px;background:var(--canopy);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.admin-record details img{border-radius:12px;margin:.5rem 0}
+.admin-record__warning{padding:.5rem .8rem;border-left:4px solid var(--sun);border-radius:8px;background:var(--bg)}
+.admin-add{justify-self:start;margin-bottom:.75rem}
+.admin-editor{width:min(34rem,92vw);padding:1.5rem;border:1px solid var(--line);border-radius:18px;background:var(--white);color:var(--ink)}
+.admin-editor::backdrop{background:rgba(0,0,0,.55)}
+.admin-editor label{display:block;margin-bottom:.6rem;font-weight:600}
+.admin-editor button{margin-right:.5rem}
+.admin-editor .is-danger{background:var(--clay)}
