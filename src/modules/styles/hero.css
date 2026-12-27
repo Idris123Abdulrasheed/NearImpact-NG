@@ -330,3 +330,7 @@
 
 
 
+
+/* A comfortable 24px tap area around each small dot */
+.hero__dots{gap:4px}
+.hero__dot,.hero__dot.active{box-sizing:border-box;width:24px;height:24px;padding:7px;border:0;background-clip:content-box}

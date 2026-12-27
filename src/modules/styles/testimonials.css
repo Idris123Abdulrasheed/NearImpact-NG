@@ -245,3 +245,4 @@
   .testimonials__row is what stops the badge being clipped; keep it larger
   than the badge's overhang (20px + 5px ring).
 */
+.testimonials__avatar--orange{background:#a34a12;color:#fff}

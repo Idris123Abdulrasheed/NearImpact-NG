@@ -2,13 +2,13 @@
 // DEVELOPERS NOTE at the bottom walks through why it's built this way.
 
 import "./styles/hero.css";
-import heroBg1 from "../assets/hero/hero-1.jpg";
-import heroBg2 from "../assets/hero/hero-2.jpg";
-import heroBg3 from "../assets/hero/hero-3.jpg";
-import heroBg4 from "../assets/hero/hero-4.jpg";
-import heroBg5 from "../assets/hero/hero-5.jpg";
-import heroBg6 from "../assets/hero/hero-6.jpg";
-import heroBg7 from "../assets/hero/hero-7.jpg";
+const heroBg1 = "/hero-1.webp"; // preloaded in index.html
+import heroBg2 from "../assets/hero/hero-2.webp";
+import heroBg3 from "../assets/hero/hero-3.webp";
+import heroBg4 from "../assets/hero/hero-4.webp";
+import heroBg5 from "../assets/hero/hero-5.webp";
+import heroBg6 from "../assets/hero/hero-6.webp";
+import heroBg7 from "../assets/hero/hero-7.webp";
 
 // ① IMAGE ASSETS:
 const heroImages = [heroBg1, heroBg2, heroBg3, heroBg4, heroBg5, heroBg6, heroBg7];
@@ -20,7 +20,7 @@ export function renderHero() {
     .map(
       (src, i) => `
       <div class="hero__bg-layer${i === 0 ? " active" : ""}"
-           style="background-image: url(${src});"
+           ${i === 0 ? `style="background-image: url(${src});"` : `data-bg="${src}"`}
            data-index="${i}"></div>`
     )
     .join("");
@@ -64,14 +64,20 @@ export function renderHero() {
         </div>
       </div>
 
-      <div class="hero__dots" role="tablist" aria-label="Slide navigation">${dots}</div>
+      <div class="hero__dots" role="group" aria-label="Slide navigation">${dots}</div>
     </section>
   `;
 }
 
 // ③ SLIDESHOW CONTROL:
 // Must run AFTER renderHero()'s markup is in the live DOM (called from main.js).
+function loadSlides() {
+  document.querySelectorAll(".hero__bg-layer[data-bg]").forEach((el) => (el.style.backgroundImage = `url(${el.dataset.bg})`));
+}
+
 export function initHeroSlideshow({ intervalMs = 4000 } = {}) {
+  if (document.readyState === "complete") loadSlides();
+  else window.addEventListener("load", loadSlides, { once: true });
   const hero = document.querySelector(".hero");
   if (!hero) return;
 

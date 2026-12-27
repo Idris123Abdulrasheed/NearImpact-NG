@@ -250,3 +250,4 @@
     grid-template-columns: 1fr;
   }
 }
+.project-list__card-place{color:var(--muted)}
