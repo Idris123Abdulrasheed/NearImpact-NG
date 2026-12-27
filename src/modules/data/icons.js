@@ -28,6 +28,8 @@ export const ICONS = {
   // small scroll-hint chevron
   chevronRight: wrap(`<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`),
 
+  shield: wrap(`<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+
   // ratings / people (card meta)
   star: wrap(`<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9L12 3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
   people: wrap(`<circle cx="8.5" cy="8" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="9" r="2.1" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14.5 14.6c2 .2 3.6 1.7 4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`),

@@ -347,15 +347,25 @@
   color: var(--canopy-light);
 }
 
-@media(min-width:900px){
-  .footer__wrap{max-width:1180px;margin-inline:auto;padding-inline:2rem}
-  .footer__grid{display:grid;grid-template-columns:minmax(260px,1.6fr) repeat(auto-fit,minmax(140px,1fr));gap:2.5rem;align-items:start}
-  .footer__newsletter{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center;padding-top:2rem;border-top:1px solid rgba(128,128,128,.3)}
-  .footer__bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
-}
 
 .footer__contact-link{display:inline-flex;align-items:center;gap:6px;min-height:28px}
 .footer__contact-link small,.footer p{opacity:1}
 
 /* Readable footer text on the dark green */
 .footer .footer__brand p:not(.is-error),.footer .footer__contact-link small,.footer .footer__bottom p{color:#dfe8e3;opacity:1}
+
+/* Tablet: brand across the top, then three columns. PC: four columns in one row. */
+@media(min-width:600px){
+  .footer .footer__wrap{max-width:1200px;margin-inline:auto;padding-inline:2rem}
+  .footer .footer__grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:2.5rem 2rem;align-items:start;text-align:left}
+  .footer .footer__brand{grid-column:1/-1;max-width:34rem}
+  .footer .footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;min-width:0;margin:0}
+  .footer .footer__col h3{margin:0 0 .35rem}
+  .footer .footer__contact-link{overflow-wrap:anywhere}
+  .footer .footer__socials{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.75rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.15)}
+  .footer .footer__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:1.25rem}
+}
+@media(min-width:1024px){
+  .footer .footer__grid{grid-template-columns:1.7fr 1fr 1fr 1.4fr;column-gap:3rem}
+  .footer .footer__brand{grid-column:auto}
+}

@@ -1,3 +1,4 @@
+import { dismissable } from './ui/dismissable.js';
 // Asks for the admin PIN each time the dashboard is opened. The database checks it.
 import { supabase } from './supabase.js';
 
@@ -11,8 +12,10 @@ export async function passGate() {
   dialog.className = 'admin-editor';
   dialog.innerHTML = `<form><h2>Admin PIN</h2><p>First time? The PIN you type now becomes your PIN.</p>
     <label>6 to 12 digits<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6,12}" required></label>
-    <p role="status"></p><button type="submit">Unlock</button> <a href="/">Leave</a></form>`;
-  dialog.addEventListener('cancel', (e) => e.preventDefault());
+    <p role="status"></p><button type="submit">Unlock</button></form>`;
+  const leave = () => location.assign('/');
+  dialog.addEventListener('cancel', leave); // the Esc key
+  dismissable(dialog, leave);
   document.body.append(dialog);
   dialog.showModal();
   return new Promise((resolve) => {

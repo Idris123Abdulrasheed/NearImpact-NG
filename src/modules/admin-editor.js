@@ -1,3 +1,4 @@
+import { dismissable } from './ui/dismissable.js';
 // One simple form that edits any dashboard record.
 import { supabase } from './supabase.js';
 import { escapeHtml } from './ui/escape-html.js';
@@ -34,7 +35,7 @@ export async function openEditor(kind, row, done) {
   const dialog = document.createElement('dialog');
   dialog.className = 'admin-editor';
   dialog.innerHTML = `<form><h2>${row ? 'Edit' : 'Add new'}</h2>${fields.map((f) => field(f, values?.[f[0]], activities || [])).join('')}
-    <p role="status"></p><div><button type="submit">Save</button><button type="button" data-close>Cancel</button>
+    <p role="status"></p><div><button type="submit">Save</button>
     ${content && row ? '<button type="button" data-delete class="is-danger">Delete</button>' : ''}</div></form>`;
   document.body.append(dialog);
   dialog.showModal();
@@ -43,7 +44,7 @@ export async function openEditor(kind, row, done) {
   const save = form.querySelector('[type="submit"]');
   const close = () => dialog.remove();
   dialog.addEventListener('cancel', close);
-  dialog.querySelector('[data-close]').onclick = close;
+  dismissable(dialog, close);
   const finish = ({ error }) => {
     if (error) { note.textContent = error.message; return; }
     close();

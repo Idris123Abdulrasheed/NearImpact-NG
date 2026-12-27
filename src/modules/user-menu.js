@@ -40,7 +40,7 @@ function renderDropdownItems() {
   checkAdmin(user.id);
   const adminLink = isAdmin
     ? `<a class="user-menu__dropdown-item" href="/admin.html">
-      <span class="user-menu__item-icon">${icon("sparkle")}</span>
+      <span class="user-menu__item-icon">${icon("shield")}</span>
       <span class="user-menu__item-label">Admin Dashboard</span>
     </a>`
     : "";
