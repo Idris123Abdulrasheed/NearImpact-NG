@@ -121,21 +121,20 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
         <label class="auth-form__field glass-field" data-modes="register">
           <span>State you live in</span>
           <select name="state" required>
-            <option value="" disabled selected>Select your state, e.g. Kogi</option>
+            <option value="" disabled selected>Select state</option>
             ${Object.keys(STATE_LGAS).map((s) => `<option>${s}</option>`).join("")}
           </select>
         </label>
 
         <label class="auth-form__field glass-field" data-modes="register">
           <span>School, organisation or profession</span>
-          <input type="text" name="organisation" autocomplete="organization" placeholder="e.g. FUTA or Software developer" maxlength="150">
+          <input type="text" name="organisation" autocomplete="organization" placeholder="e.g. FUTA, organisation or profession" maxlength="150">
         </label>
 
         ${passwordField({
           name: "password",
           label: "Password",
           autocomplete: "current-password",
-          hint: `<small class="auth-form__hint" data-modes="register">At least ${MIN_PASSWORD_LENGTH} characters.</small>`,
           modes: "login register",
         })}
 

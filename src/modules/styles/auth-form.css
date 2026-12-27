@@ -281,6 +281,7 @@
 .auth-form__terms input{width:18px;height:18px;flex:none}
 .auth-form__terms[hidden]{display:none}
 .auth-form__form input::placeholder{opacity:.45}
+.auth-form__form input[type="password"]::placeholder,.auth-form__form input[name*="assword"]::placeholder{opacity:.25}
 .pw-meter__track{height:6px;border-radius:99px;background:rgba(128,128,128,.3);overflow:hidden}
 .pw-meter__track i{display:block;height:100%;width:0;transition:width .2s,background .2s}
 .pw-meter ul{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:6px 0 0;padding:0;list-style:none;font-size:.8rem}

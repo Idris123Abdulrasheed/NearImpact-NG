@@ -1,7 +1,6 @@
 // Sign-up helpers, kept apart from the auth form: strength meter, match check, required fields.
 const RULES = [
   ['8+ characters', (v) => v.length >= 8],
-  ['Upper and lower case', (v) => /[a-z]/.test(v) && /[A-Z]/.test(v)],
   ['A number', (v) => /\d/.test(v)],
   ['A symbol', (v) => /[^A-Za-z0-9]/.test(v)],
 ];
@@ -23,16 +22,17 @@ export function attachRegisterChecks(root) {
   const creating = () => !terms.closest('label').hidden; // true only in register mode
   const update = () => {
     const score = passed(password.value);
-    meter.hidden = !creating();
+    meter.hidden = !(creating() && document.activeElement === password); // only while typing it
     const bar = meter.querySelector('i');
-    bar.style.width = `${score * 25}%`;
-    bar.style.background = `hsl(${score * 30} 70% 42%)`; // red to green
+    bar.style.width = `${(score / RULES.length) * 100}%`;
+    bar.style.background = `hsl(${(score / RULES.length) * 120} 70% 42%)`; // red to green
     meter.querySelectorAll('li').forEach((li, i) => li.classList.toggle('is-met', RULES[i][1](password.value)));
     const same = password.value === confirm.value;
     match.textContent = creating() && confirm.value ? (same ? '✓ Passwords match' : '✗ Passwords do not match') : '';
     match.classList.toggle('is-met', same);
   };
   password.addEventListener('focus', update);
+  password.addEventListener('blur', update);
   form.addEventListener('input', update);
   // Follow mode changes: only sign-up says "Create password".
   const onMode = () => {
@@ -47,7 +47,7 @@ export function attachRegisterChecks(root) {
     if (!creating()) return;
     let field = [...form.elements].find((el) => el.required && (el.type === 'checkbox' ? !el.checked : !el.value.trim()));
     let message = field === terms ? 'Please accept the Terms and Privacy Policy.' : 'Please fill in the fields marked *.';
-    if (!field && passed(password.value) < RULES.length) [field, message] = [password, 'Make your password stronger: meet all four points.'];
+    if (!field && passed(password.value) < RULES.length) [field, message] = [password, 'Make your password stronger: meet all three points.'];
     if (!field && password.value !== confirm.value) [field, message] = [confirm, 'Passwords do not match.'];
     if (!field) return;
     event.preventDefault();
