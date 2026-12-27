@@ -1,3 +1,4 @@
+import { dismissable } from "./ui/dismissable.js";
 /* The one place the site handles sign-in, now backed by Supabase Auth.
    Other files keep using the same functions as before. */
 import { supabase, setRememberSession } from "./supabase.js";
@@ -70,10 +71,27 @@ export async function register(name, email, role, password, details = {}) {
   return user;
 }
 
+// Asks first, so a stray tap does not sign anyone out.
+function confirmLogout() {
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.style.cssText = "width:min(20rem,90vw);padding:2.5rem 1.5rem 1.5rem;border:0;border-radius:18px;text-align:center";
+    dialog.innerHTML = `<h3>Log out?</h3><p>Are you sure you want to log out?</p><button type="button" style="padding:12px 28px;border:0;border-radius:999px;background:#1f5c43;color:#fff;font:inherit;cursor:pointer">Yes, log out</button>`;
+    const done = (answer) => { dialog.remove(); resolve(answer); };
+    dialog.querySelector("button").onclick = () => done(true);
+    dialog.addEventListener("cancel", () => done(false));
+    dismissable(dialog, () => done(false));
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 export async function logout() {
+  if (!(await confirmLogout())) return false;
   const { error } = await client().auth.signOut({ scope: "local" });
   if (error) console.error("Logout failed:", error);
   setUser(null);
+  return true;
 }
 
 export function goToAuth(mode = "login") {

@@ -295,7 +295,7 @@ async function showNoAccess(root, error) {
   box.querySelector('button').addEventListener('click', async (event) => {
     event.currentTarget.disabled = true;
     event.currentTarget.innerHTML = renderLoader({ size: 'sm', label: 'Please wait…' }) + ' Please wait…';
-    if (email) await logout();
+    if (email && !(await logout())) return window.location.reload();
     window.location.assign('/login.html?next=/admin.html');
   });
 }

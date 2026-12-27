@@ -68,8 +68,9 @@ export function renderPartners() {
 function showPartner(p) {
   const dialog = document.createElement("dialog");
   dialog.style.cssText = "width:min(24rem,90vw);padding:1.5rem;border:0;border-radius:18px;text-align:center";
-  const site = /^https:\/\//i.test(p.url || "");
-  dialog.innerHTML = `<img src="${p.logo}" alt="" style="max-width:140px;max-height:90px"><h3>${p.name}</h3><p>${p.about || "A NearImpact partner and supporter."}</p>
+  const placeholder = !p.id; // built-in names have no id; dashboard partners do
+  const site = !placeholder && /^https:\/\//i.test(p.url || "");
+  dialog.innerHTML = `<img src="${p.logo}" alt="" style="max-width:140px;max-height:90px"><h3>${p.name}</h3><p>${placeholder ? "This is a placeholder for now, not a confirmed partner." : p.about || "A NearImpact partner and supporter."}</p>
     ${site ? `<p>Would you like to visit their page?</p><a href="${p.url}" target="_blank" rel="noopener noreferrer">Yes, visit their website</a>` : ""}<button type="button" aria-label="Close" style="position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;cursor:pointer;color:inherit">×</button>`;
   dialog.onclick = (e) => {
     const r = dialog.getBoundingClientRect();

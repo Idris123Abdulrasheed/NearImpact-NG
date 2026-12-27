@@ -362,7 +362,7 @@
   .footer .footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;min-width:0;margin:0}
   .footer .footer__col h3{margin:0 0 .35rem}
   .footer .footer__contact-link{overflow-wrap:anywhere}
-  .footer .footer__socials{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.75rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.15)}
+  .footer .footer__socials{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.15)}
   .footer .footer__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:1.25rem}
 }
 @media(min-width:1024px){
