@@ -26,3 +26,10 @@ body #leaflet-map.leaflet-container{background:#e7ebe7}
 
 /* The calmer SDG look wherever a goal picture appears */
 img[src*="/sdgs/"]{filter:saturate(.42) brightness(1.08)}
+
+/* A soft paper tone instead of flat white, with gentle bands between sections */
+:root{--page-tint:color-mix(in srgb,#3f7a5c 5%,var(--white));--band-tint:color-mix(in srgb,#3f7a5c 11%,var(--white))}
+html body{--bg:var(--page-tint);background-color:var(--bg)}
+body #app>.opportunities,body #app>.community,body #app>.faq{background:var(--band-tint)}
+body #app>.opportunities>[class$="__wrap"],body #app>.community>[class$="__wrap"],body #app>.faq>[class$="__wrap"]{background:transparent}
+body #app>.project-list,body #app>.projects,body #app>.sdgs{background:linear-gradient(var(--page-tint),color-mix(in srgb,#b8893f 6%,var(--white)) 50%,var(--page-tint))}
