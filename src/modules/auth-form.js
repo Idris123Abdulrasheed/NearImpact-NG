@@ -1,3 +1,4 @@
+import { attachRegisterChecks } from "./ui/register-checks.js";
 import { STATE_LGAS } from "./data/state-lgas.js";
 import { supabase } from "./supabase.js";
 import "./styles/glass.css";
@@ -59,7 +60,7 @@ function passwordField({ name, label, autocomplete, hint = "", modes }) {
     <label class="auth-form__field glass-field" data-modes="${modes}">
       <span>${label}</span>
       <div class="auth-form__password-wrap">
-        <input type="password" name="${name}" autocomplete="${autocomplete}" required minlength="${MIN_PASSWORD_LENGTH}" />
+        <input placeholder="●●●●●●●●" type="password" name="${name}" autocomplete="${autocomplete}" required minlength="${MIN_PASSWORD_LENGTH}" />
         ${renderPasswordToggle()}
       </div>
       ${hint}
@@ -95,13 +96,13 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
         <label class="auth-form__field glass-field" data-modes="register">
           <span>Full name</span>
           <input type="text" name="name" autocomplete="name" minlength="2" maxlength="100"
-                 placeholder="e.g. Ada Obi" required />
+                 placeholder="e.g. Idris Abdulrasheed Adeiza" required />
         </label>
 
         <label class="auth-form__field glass-field">
           <span>Email</span>
           <input type="email" name="email" autocomplete="email" inputmode="email"
-                 autocapitalize="none" spellcheck="false" placeholder="you@example.com" required />
+                 autocapitalize="none" spellcheck="false" placeholder="e.g. idris@example.com" required />
         </label>
 
         <label class="auth-form__field glass-field" data-modes="register">
@@ -113,21 +114,21 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
         </label>
 
         <label class="auth-form__field glass-field" data-modes="register">
-          <span>Phone number</span>
-          <input type="tel" name="phone" autocomplete="tel" placeholder="08012345678" maxlength="20">
+          <span>WhatsApp number</span>
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="e.g. 08012345678" required maxlength="20">
         </label>
 
         <label class="auth-form__field glass-field" data-modes="register">
           <span>State you live in</span>
-          <select name="state">
-            <option value="" disabled selected>Select your state</option>
+          <select name="state" required>
+            <option value="" disabled selected>Select your state, e.g. Kogi</option>
             ${Object.keys(STATE_LGAS).map((s) => `<option>${s}</option>`).join("")}
           </select>
         </label>
 
         <label class="auth-form__field glass-field" data-modes="register">
-          <span>School or organisation (optional)</span>
-          <input type="text" name="organisation" autocomplete="organization" maxlength="150">
+          <span>School, organisation or profession</span>
+          <input type="text" name="organisation" autocomplete="organization" placeholder="e.g. FUTA or Software developer" maxlength="150">
         </label>
 
         ${passwordField({
@@ -154,6 +155,11 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
           <button type="button" class="auth-form__link" data-go="forgot">Forgot password?</button>
         </div>
 
+        <label class="auth-form__terms" data-modes="register">
+          <input type="checkbox" name="terms" required />
+          <span>I agree to the <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a> *</span>
+        </label>
+
         <p class="auth-form__error glass-error" role="alert" hidden></p>
         <p class="auth-form__notice" role="status" hidden></p>
 
@@ -178,11 +184,6 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
           <span class="auth-form__back" aria-hidden="true">${icon("arrowLeft")}</span>
           Back to log in
         </button>
-      </p>
-
-      <p class="auth-form__legal" data-modes="login register">
-        By continuing you agree to our <a href="/terms.html">Terms</a> and
-        <a href="/privacy.html">Privacy Policy</a>.
       </p>
 
     </div>
@@ -325,6 +326,7 @@ async function handleSubmit(e, root) {
 // ⑥ INITIALIZATION:
 // `root` is the .auth-form element.
 export function initAuthForm(root) {
+  attachRegisterChecks(root);
   if (!root) return;
 
   root.querySelectorAll(".auth-form__password-wrap").forEach((wrap) => {

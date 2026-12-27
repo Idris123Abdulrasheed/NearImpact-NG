@@ -1,32 +1,18 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
 node_modules
 dist
 dist-ssr
-*.local
 
-# Editor directories and files
+# Secrets: only the example file is committed
+.env
+.env.*
+!.env.example
+*.local
+certs/
+.vercel
+
+# Logs and editor files
+*.log
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-
-.env
-.env.*
-!.env.example
-certs/
-.vercel
-.env*

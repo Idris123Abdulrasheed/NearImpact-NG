@@ -276,3 +276,15 @@
     gap: 18px;
   }
 }
+
+.auth-form__terms{display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem}
+.auth-form__terms input{width:18px;height:18px;flex:none}
+.auth-form__terms[hidden]{display:none}
+.auth-form__form input::placeholder{opacity:.45}
+.pw-meter__track{height:6px;border-radius:99px;background:rgba(128,128,128,.3);overflow:hidden}
+.pw-meter__track i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.pw-meter ul{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:6px 0 0;padding:0;list-style:none;font-size:.8rem}
+.pw-meter li::before{content:"○ "}
+.pw-meter li.is-met::before{content:"✓ "}
+.pw-meter li.is-met,.pw-match.is-met{color:#1f8a4c}
+.pw-match{margin:0;font-size:.85rem;color:#c0392b}

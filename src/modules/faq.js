@@ -5,54 +5,13 @@ import "./styles/faq.css";
 // ① FAQ DATA:
 import { siteContent } from "./data/site-content.js";
 const builtIn = [
-  {
-    q: "What is NearImpact Nigeria?",
-    a: "NearImpact Nigeria is a platform that helps people discover sustainability projects, volunteer opportunities, grants, fellowships, internships and impactmakers working on meaningful impact across communities."
-  },
-  {
-    q: "Who are Impactmakers?",
-    a: "Impactmakers are people actively contributing to impact work, including volunteers, project leaders, researchers, educators, social entrepreneurs and community organisers."
-  },
-  {
-    q: "How do I find projects near me?",
-    a: "Using the search and map; users can search nearby projects using location, SDG categories, project type, distance and available opportunities."
-  },
-  {
-    q: "Is there any fees to get started?",
-    a: "No. Users can explore projects, learn about SDGs, discover opportunities, and connect with impactmakers for completely free."
-  },
-  {
-    q: "How do I create an account?",
-    a: "Select Log In, then Create Account. Choose Create Account on the sign-in page and enter your full name, email address, role and a password. You are signed in straight away."
-  },
-  {
-    q: "Can I sign in with Google or LinkedIn?",
-    a: "Not yet. The buttons are on the sign-in screen because we are working on them, but for now please continue with your email and password."
-  },
-  {
-    q: "I forgot my password. What do I do?",
-    a: "Automatic reset emails are not switched on yet. Send us a message using the contact details in the footer and we will help you back into your account."
-  },
-  {
-    q: "Do we support the UN SDGs?",
-    a: "Yes. Every project and opportunity in this platform can be linked to one or more Sustainable Development Goals, helping users understand the impact areas being addressed."
-  },
-  {
-    q: "Can I list my own project?",
-    a: "Yes. NGOs, startups, schools, community groups and individuals can list projects so others can learn from them, volunteer, collaborate, or provide support."
-  },
-  {
-    q: "Is NearImpact only for Nigeria?",
-    a: "Currently NearImpact Nigeria focuses on Nigeria, but the platform is designed to impact communities across Africa as we grow."
-  },
-  {
-    q: "Can I partner with NearImpact?",
-    a: "NearImpact welcomes partnerships with NGOs, schools, universities, foundations, social enterprises, development organisations and SDG-focused initiatives."
-  },
-  {
-    q: "Who can publish opportunities?",
-    a: "Anyone can publish volunteer roles, internships, grants, fellowships, training programs, events and community projects for people to discover."
-  }
+  { q: "What is NearImpact Nigeria?", a: "A platform that helps people find projects, opportunities and impactmakers near them, linked to the Sustainable Development Goals." },
+  { q: "Do I need an account?", a: "You can browse without one. Create a free account to save your details, list a project or apply to be an impactmaker." },
+  { q: "Are listings checked?", a: "Listings sent to us are reviewed before they appear. Always confirm dates and requirements on the official page before applying." },
+  { q: "Does NearImpact charge to apply?", a: "NearImpact does not charge you to browse. Never pay anyone claiming to represent a listing without verifying it." },
+  { q: "How do I list a project or opportunity?", a: "Sign in, choose List a Project, fill in the form and submit it for review." },
+  { q: "What are impact hours?", a: "The total time spent on the activities NearImpact has recorded." },
+  { q: "How do I correct or remove my information?", a: "Contact us using the details at the bottom of the page." },
 ];
 
 // ② RENDERING:
