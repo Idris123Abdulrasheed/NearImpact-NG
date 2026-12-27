@@ -247,9 +247,13 @@
 */
 .testimonials__avatar--orange{background:#a34a12;color:#fff}
 
-/* One story at a time, with a large centred photo or initials */
+/* One story at a time: quote on top, photo or initials joined to the name below */
 .testimonials__single{--w:min(560px,86vw);display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:36px calc((100% - var(--w)) / 2) 16px}
 .testimonials__single::-webkit-scrollbar{display:none}
-.testimonials__single .testimonials__card{width:var(--w);height:auto;min-height:360px;flex:none;scroll-snap-align:center;text-align:center}
-.testimonials__single .testimonials__person{flex-direction:column;align-items:center;gap:12px}
-.testimonials__single .testimonials__avatar{width:96px;height:96px;font-size:1.8rem;border-radius:24px}
+.testimonials__single .testimonials__card{width:var(--w);height:auto;min-height:340px;flex:none;scroll-snap-align:center;margin:0;padding:34px 26px 26px;text-align:left}
+.testimonials__single .testimonials__card p{flex:1;font-size:1.08rem;line-height:1.65}
+.testimonials__single .testimonials__person{display:flex;align-items:center;gap:0;margin:18px 0 0;padding:0;border:0}
+.testimonials__single .testimonials__avatar{position:relative;z-index:1;flex:none;width:92px;height:92px;display:grid;place-items:center;border-radius:22px;font-size:1.75rem;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+/* The name panel tucks under the picture so the two read as one piece */
+.testimonials__single .testimonials__avatar+div{flex:1;min-width:0;min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;margin-left:-18px;padding:10px 14px 10px 34px;border-radius:0 18px 18px 0;background:linear-gradient(90deg,rgba(31,92,67,.16),rgba(31,92,67,.05))}
+.testimonials__single .testimonials__person strong{font-size:1.1rem}
