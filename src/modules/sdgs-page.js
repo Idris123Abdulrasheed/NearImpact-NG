@@ -67,7 +67,7 @@ function statsHtml() {
   const goals = ALL_GOALS.filter((g) => g.id <= 17);
 
   const segments = goals
-    .map((g) => `<span style="--sdg-color:${g.color};flex:${TARGETS_PER_GOAL[g.id - 1]}"></span>`)
+    .map((g) => `<span style="--sdg-color:color-mix(in srgb, ${g.color} 62%, #848e89);flex:${TARGETS_PER_GOAL[g.id - 1]}"></span>`)
     .join("");
 
   const stats = [
@@ -101,7 +101,7 @@ function tileHtml(goal) {
       : "Opportunities and facts";
   return `
     <a class="sdgs-page__tile" href="${goalUrl(goal.id)}"
-       style="--sdg-color:${goal.color}">
+       style="--sdg-color:color-mix(in srgb, ${goal.color} 62%, #848e89)">
       <img class="sdgs-page__tile-image" src="/sdgs/sdg${goal.id}.png" alt="SDG ${goal.id} - ${escapeHtml(goal.name)}" loading="lazy">
       <span class="sdgs-page__tile-body">
         <strong title="${escapeHtml(goal.tagline)}">${escapeHtml(goal.tagline)}</strong>

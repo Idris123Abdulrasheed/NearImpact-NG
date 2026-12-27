@@ -147,4 +147,3 @@ grid-template-columns:2fr;
 }
 
 /* Calmer goal colours */
-[class*="sdg"] [style*="--"]{filter:saturate(.5) brightness(1.06)}

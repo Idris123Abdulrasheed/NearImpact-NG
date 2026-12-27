@@ -261,4 +261,3 @@
 }
 
 /* Softer versions of the official goal colours */
-.sdgs-page [style*="--sdg-color"]{filter:saturate(.42) brightness(1.08)}

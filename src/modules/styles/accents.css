@@ -9,11 +9,12 @@ body .project-list__card-cover::after{background:linear-gradient(transparent 25%
 body .opportunities__card--cover{background:linear-gradient(135deg,#5a7a6d,var(--card-deep))}
 body .opportunities__card--cover::after{background:linear-gradient(transparent 20%,rgba(51,69,63,.7) 60%,var(--card-deep))}
 
-/* Success stories: solid warm paper, one green edge, no gradients */
-body .testimonials__single .testimonials__card{background:color-mix(in srgb,#b8893f 9%,var(--white));border:1px solid color-mix(in srgb,#b8893f 28%,var(--white));border-top:5px solid #1f5c43;border-radius:16px;box-shadow:0 10px 24px rgba(30,40,35,.09)}
+/* Success stories: one quiet sage surface, no borders or gradients */
+body .testimonials__single .testimonials__card{background:color-mix(in srgb,#4f7a66 13%,var(--white));border:0;border-radius:22px;box-shadow:none}
+body .testimonials__single .testimonials__quote-mark{opacity:.8}
 /* The handle stays shorter than the head; long text ends in ... */
 body .testimonials__single .testimonials__avatar{width:92px;height:92px}
-body .testimonials__single .testimonials__avatar+div{flex:1;min-width:0;height:64px;min-height:0;align-self:center;overflow:hidden;gap:2px;padding-top:0;padding-bottom:0;background:color-mix(in srgb,#1f5c43 12%,var(--white))}
+body .testimonials__single .testimonials__avatar+div{flex:1;min-width:0;height:64px;min-height:0;align-self:center;overflow:hidden;gap:2px;padding-top:0;padding-bottom:0;background:color-mix(in srgb,#4f7a66 9%,var(--white))}
 body .testimonials__single .testimonials__person strong,body .testimonials__single .testimonials__person span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 body .testimonials__single .testimonials__person strong{font-size:1.05rem}
 
@@ -22,3 +23,6 @@ body .map__frame:not(.is-fullscreen){padding:0;overflow:hidden;background:transp
 body .map__frame:not(.is-fullscreen) .map__stage{margin:0;border:0;border-radius:0;box-shadow:none}
 body .map__frame:not(.is-fullscreen) .map__canvas{border:0;border-radius:0}
 body #leaflet-map.leaflet-container{background:#e6ece6}
+
+/* The calmer SDG look wherever a goal picture appears */
+img[src*="/sdgs/"]{filter:saturate(.42) brightness(1.08)}
