@@ -1,3 +1,4 @@
+import '../modules/ui/file-preview.js';
 import "../modules/styles/base.css";
 import { renderNav, initNav } from "../modules/nav.js";
 import { renderFooter, initFooter } from "../modules/footer.js";

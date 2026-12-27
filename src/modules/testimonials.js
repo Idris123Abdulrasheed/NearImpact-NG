@@ -1,5 +1,4 @@
 import "./styles/testimonials.css";
-import { driveRow } from "./ui/drift-row.js";
 // Two rows of testimonial cards drifting in opposite directions.
 // Each row is a real scrollable strip; ui/drift-row.js moves it along and
 // stops while the visitor touches, hovers, focuses or scrolls it.
@@ -145,9 +144,8 @@ export function renderTestimonials() {
         </div>
       </div>
 
-      <div class="testimonials__rows">
-        ${renderRow(STORIES)}
-        ${renderRow(rowTwo, " testimonials__row--reverse")}
+      <div class="testimonials__single" tabindex="0" role="group" aria-label="Testimonials, swipe to read more">
+        ${STORIES.map(cardHtml).join("")}
       </div>
     </section>
   `;
@@ -157,18 +155,19 @@ export function renderTestimonials() {
 // The drifting itself lives in ui/drift-row.js, shared with partners.js.
 // Row two carries the --reverse modifier, so it drifts the other way, a touch slower.
 // Reduced motion: nothing drifts; the rows stay plain, swipeable strips.
+// Moves to the next story every few seconds; touching or hovering pauses it.
 export function initTestimonials() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  document.querySelectorAll(".testimonials__row").forEach((row) => {
-    const reverse = row.classList.contains("testimonials__row--reverse");
-    driveRow(row, {
-      setSelector: ".testimonials__set",
-      seconds: reverse ? LOOP_SECONDS.reverse : LOOP_SECONDS.forward,
-      direction: reverse ? -1 : 1,
-      holdResumeMs: HOLD_RESUME_MS,
-    });
-  });
+  const row = document.querySelector(".testimonials__single");
+  if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let paused = false;
+  ["pointerenter", "focusin", "touchstart"].forEach((e) => row.addEventListener(e, () => (paused = true), { passive: true }));
+  ["pointerleave", "focusout", "touchend"].forEach((e) => row.addEventListener(e, () => (paused = false), { passive: true }));
+  setInterval(() => {
+    if (paused || document.hidden) return;
+    const step = row.firstElementChild.offsetWidth + 20;
+    const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 10;
+    row.scrollTo({ left: atEnd ? 0 : row.scrollLeft + step, behavior: "smooth" });
+  }, 6000);
 }
 
 

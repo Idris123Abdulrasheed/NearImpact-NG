@@ -12,7 +12,7 @@ export const TYPE_META = {
   job:        { label: "Job",        badge: "job",        img: "soft-blue",   icon: "briefcase" },
   scholarship: { label: "Scholarship", badge: "scholarship", img: "soft-cream", icon: "cap" },
   grant:      { label: "Grant",      badge: "grant",       img: "soft-red",    icon: "coin" },
-  project:    { label: "Project",    badge: "project",     img: "soft-blue",   icon: "sparkle" }
+  project:    { label: "Project",    badge: "project",     img: "soft-blue",   icon: "pin" }
 };
 
 export const DEFAULT_TYPE_META = { label: "Opportunity", badge: "volunteer", img: "soft-green", icon: "pin" };

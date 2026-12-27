@@ -49,6 +49,7 @@ const MIN_PASSWORD_LENGTH = 8;
 
 // `icon` is a key into icons.js. Real OAuth later: turn each button
 // into a link to its /api/auth/<id> start route.
+const GOOGLE_READY = false; // set true once Google is enabled in Supabase
 const SOCIAL_PROVIDERS = [
   { id: "google", label: "Continue with Google", name: "Google", icon: "google" },
   { id: "linkedin", label: "Continue with LinkedIn", name: "LinkedIn", icon: "linkedinBrand" },
@@ -89,6 +90,7 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
       </header>
 
       <div class="auth-form__social" data-modes="login register">${socialButtons}</div>
+        <p class="auth-form__notice" role="status" hidden></p>
 
       <div class="auth-form__divider" data-modes="login register"><span>or use your email</span></div>
 
@@ -160,7 +162,6 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
         </label>
 
         <p class="auth-form__error glass-error" role="alert" hidden></p>
-        <p class="auth-form__notice" role="status" hidden></p>
 
         <button type="submit" class="auth-form__submit glass-btn">${MODES.login.submit}</button>
       </form>
@@ -348,7 +349,7 @@ export function initAuthForm(root) {
     if (provider) {
       clearMessages(root);
       const name = SOCIAL_PROVIDERS.find((p) => p.id === provider.dataset.provider)?.name;
-      if (provider.dataset.provider === "google") {
+      if (GOOGLE_READY && provider.dataset.provider === "google") {
         supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/account.html` } });
         return;
       }

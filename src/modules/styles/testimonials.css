@@ -246,3 +246,10 @@
   than the badge's overhang (20px + 5px ring).
 */
 .testimonials__avatar--orange{background:#a34a12;color:#fff}
+
+/* One story at a time, with a large centred photo or initials */
+.testimonials__single{--w:min(560px,86vw);display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:36px calc((100% - var(--w)) / 2) 16px}
+.testimonials__single::-webkit-scrollbar{display:none}
+.testimonials__single .testimonials__card{width:var(--w);height:auto;min-height:360px;flex:none;scroll-snap-align:center;text-align:center}
+.testimonials__single .testimonials__person{flex-direction:column;align-items:center;gap:12px}
+.testimonials__single .testimonials__avatar{width:96px;height:96px;font-size:1.8rem;border-radius:24px}

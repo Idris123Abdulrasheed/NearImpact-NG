@@ -1,3 +1,4 @@
+import './modules/ui/file-preview.js';
 // The composition root where every component gets assembled.
 // DEVELOPERS NOTE at the bottom explains the render-then-init split
 // and the one bit of markup this file builds itself.

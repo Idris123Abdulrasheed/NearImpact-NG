@@ -264,3 +264,10 @@ h3 {
 dialog{margin:auto}
 /* Mark compulsory fields */
 label:has(:required)>span:first-child::after{content:" *";color:#c0392b}
+
+/* File pickers */
+input[type=file]{box-sizing:border-box;width:100%;padding:14px;border:2px dashed var(--line);border-radius:16px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
+input[type=file]::file-selector-button{margin-right:12px;padding:10px 18px;border:0;border-radius:999px;background:#1f5c43;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+input[type=file].has-file{color:transparent}
+.file-preview{margin:10px 0 0;text-align:center;font-size:.85rem;overflow-wrap:anywhere}
+.file-preview img{display:block;max-width:100%;max-height:180px;margin:0 auto 6px;border-radius:14px}

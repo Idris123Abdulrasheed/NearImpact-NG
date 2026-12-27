@@ -100,19 +100,22 @@ export function initMap() {
   const container = document.getElementById("leaflet-map");
   if (!container) return;
   map = L.map(container, {
-    minZoom: 6,
+    minZoom: 5,
     zoomSnap: 0.5,
-    maxBounds: [[3.5, 2.0], [14.5, 15.3]],
+    maxBounds: [[-1, -4], [19, 21]],
     maxBoundsViscosity: 1,
     scrollWheelZoom: false,
     dragging: !isTouchDevice() // phones start with one-finger drag off
   }).setView(NIGERIA_CENTER, DEFAULT_ZOOM);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    bounds: [[3.5, 2.0], [14.5, 15.3]],
     detectRetina: true,
     attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 18
   }).addTo(map);
+  fetch("/nigeria.json")
+    .then((res) => res.json())
+    .then((shape) => L.geoJSON(shape, { interactive: false, style: { color: "#0f6b45", weight: 4, fillColor: "#1f9d63", fillOpacity: 0.07 } }).addTo(map))
+    .catch((error) => console.warn("Border not loaded:", error));
   markerLayer = L.layerGroup().addTo(map);
   // Scroll-zoom is off by default so the map doesn't trap the page scroll
   container.addEventListener("click", () => map.scrollWheelZoom.enable());

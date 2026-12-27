@@ -1,3 +1,4 @@
+import '../modules/ui/file-preview.js';
 import { passGate } from '../modules/admin-gate.js';
 import '../modules/styles/admin-dashboard.css';
 import { mountPage } from './page-shell.js';

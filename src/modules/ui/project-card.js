@@ -30,21 +30,20 @@ export function renderProjectCard(project, { selected = false } = {}) {
 
   return `
     <article class="project-list__card ${selected ? "is-selected" : ""}" data-id="${id}">
-      <div class="project-list__card-image project-list__card-image--${meta.img}">
+      <div class="project-list__card-image project-list__card-image--${meta.img} project-list__card-cover">
         ${imageMarkup}
         <span class="project-list__card-type project-list__card-type--${meta.badge}">${escapeHtml(meta.label)}</span>
-      </div>
-
-      <div class="project-list__card-content">
-        <div class="project-list__card-meta">
-          ${icon("pin")}
-          <span class="project-list__card-place" title="${placeLabel}">${placeLabel}</span>
-          ${distanceMarkup}
+        <div class="project-list__card-overlay">
+          <div class="project-list__card-meta">
+            ${icon("pin")}
+            <span class="project-list__card-place" title="${placeLabel}">${placeLabel}</span>
+            ${distanceMarkup}
+          </div>
+          <h3 title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</h3>
+          <p title="${escapeHtml(project.orgName)}">${escapeHtml(project.orgName)}</p>
         </div>
-
-        <h3 title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</h3>
-        <p title="${escapeHtml(project.orgName)}">${escapeHtml(project.orgName)}</p>
-
+      </div>
+      <div class="project-list__card-content">
         <div class="project-list__card-footer">
           <div class="project-list__card-sdg-tags" aria-label="Sustainable Development Goals">
             ${project.sdgs.map((s) => `<span>${escapeHtml(String(s))}</span>`).join("")}
