@@ -569,6 +569,7 @@ const renderDrawerFooter = () => `
           <span data-user-email></span>
         </div>
         <a class="nav__account-item" href="/admin.html" data-admin-link hidden><span>Admin dashboard</span></a>
+        <a class="nav__account-item" href="/account.html"><span aria-hidden="true">${icon("user")}</span><span>Edit profile</span></a>
         <a class="nav__account-item" href="/list-project.html">
           <span aria-hidden="true">${icon("plus")}</span>
           <span>List Your Project</span>

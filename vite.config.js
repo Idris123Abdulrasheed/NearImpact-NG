@@ -58,6 +58,7 @@ export default defineConfig({
         sdgs: page("./sdgs.html"), 
         sdg: page("./sdg.html"),
         team: page("./team.html"),
+        account: page("./account.html"),
         activities: page("./activities.html"),
         gallery: page("./gallery.html"),
       },

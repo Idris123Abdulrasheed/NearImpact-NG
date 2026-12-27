@@ -1,3 +1,4 @@
+import { supabase } from "./supabase.js";
 import "./styles/glass.css";
 import "./styles/auth-form.css";
 import logo from "../assets/brand/logo.png";
@@ -250,7 +251,8 @@ async function handleSubmit(e, root) {
   // UI only for now: no email service is connected, so we say so
   // plainly instead of pretending a link was sent.
   if (mode === "forgot") {
-    showNotice(root, `Password reset by email isn't switched on yet. Message us at ${contactLink()} and we'll help you back in.`);
+    const { error } = await supabase.auth.resetPasswordForEmail(value("email").trim(), { redirectTo: `${location.origin}/account.html` });
+    showNotice(root, error ? `We couldn't send the link. Please try again later or message us at ${contactLink()}.` : "If that email has an account, a reset link is on its way.");
     return;
   }
 
@@ -315,6 +317,10 @@ export function initAuthForm(root) {
     if (provider) {
       clearMessages(root);
       const name = SOCIAL_PROVIDERS.find((p) => p.id === provider.dataset.provider)?.name;
+      if (provider.dataset.provider === "google") {
+        supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/account.html` } });
+        return;
+      }
       showNotice(root, `${name} sign-in is coming soon. For now, continue with your email below.`);
     }
   });

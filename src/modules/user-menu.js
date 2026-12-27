@@ -51,6 +51,10 @@ function renderDropdownItems() {
       <span>${escapeHtml(user.email)}</span>
     </div>
     ${adminLink}
+    <a class="user-menu__dropdown-item" href="/account.html">
+      <span class="user-menu__item-icon">${icon("user")}</span>
+      <span>Edit profile</span>
+    </a>
     <a class="user-menu__dropdown-item" href="/list-project.html">
       <span class="user-menu__item-icon">${icon("plus")}</span>
       <span class="user-menu__item-label">List Your Project</span>
