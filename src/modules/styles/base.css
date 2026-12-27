@@ -257,3 +257,5 @@ h3 {
    requested in the <link> in index.html, or the browser silently falls
    back to the next font in the stack.
    ===================================================================== */
+/* Skip drawing lower sections until they are near the screen */
+.sdgs,.faq,.footer{content-visibility:auto;contain-intrinsic-size:auto 700px}

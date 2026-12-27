@@ -3,6 +3,8 @@ import { supabase } from './supabase.js';
 
 export async function passGate() {
   if (!supabase) return true;
+  const { data: auth } = await supabase.auth.getSession();
+  if (!auth.session) { location.replace('/login.html'); return false; } // each device signs in once
   const { data: isAdmin } = await supabase.rpc('is_nearimpact_admin');
   if (isAdmin !== true) return true; // the dashboard shows "no access"
   const dialog = document.createElement('dialog');

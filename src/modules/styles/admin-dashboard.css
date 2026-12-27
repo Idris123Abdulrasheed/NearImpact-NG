@@ -76,3 +76,19 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
   .admin-record__actions button{flex:1}
   .admin-record img{max-width:100%;height:auto}
 }
+
+/* Finishing pass */
+.admin-page__stat{border:1px solid var(--line);border-top:4px solid var(--canopy);border-radius:16px;background:var(--white);box-shadow:0 4px 14px rgba(0,0,0,.05);cursor:pointer;transition:transform .15s}
+.admin-page__stat:hover{transform:translateY(-2px)}
+.admin-page__tabs{gap:.5rem}
+.admin-page__tabs button{padding:.55rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.admin-page__tabs button.is-active,.admin-page__tabs button.active,.admin-page__tabs button[aria-current="true"],.admin-page__tabs button[aria-selected="true"]{background:var(--canopy);border-color:var(--canopy);color:#fff}
+.admin-record{border:1px solid var(--line);border-radius:16px;background:var(--white);box-shadow:0 3px 12px rgba(0,0,0,.04)}
+.admin-record__actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.admin-record__actions button,.admin-record form button{min-height:40px;padding:.5rem 1rem;border:1px solid var(--canopy);border-radius:999px;background:transparent;color:var(--canopy);font:inherit;font-weight:600;cursor:pointer}
+.admin-record__actions button:hover,.admin-record form button:hover{background:var(--canopy);color:#fff}
+.admin-record__actions button.is-danger{border-color:var(--clay);color:var(--clay)}
+.admin-record__actions button.is-danger:hover{background:var(--clay);color:#fff}
+.admin-record input[type=email]{box-sizing:border-box;width:100%;max-width:28rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font:inherit}
+.admin-record label{display:inline-flex;align-items:center;gap:.4rem;margin:.25rem .75rem .25rem 0;text-transform:capitalize}
+.admin-record input[type=checkbox]{width:20px;height:20px;accent-color:var(--canopy)}
