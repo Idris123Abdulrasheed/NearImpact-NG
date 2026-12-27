@@ -255,5 +255,5 @@
 .testimonials__single .testimonials__person{display:flex;align-items:center;gap:0;margin:18px 0 0;padding:0;border:0}
 .testimonials__single .testimonials__avatar{position:relative;z-index:1;flex:none;width:92px;height:92px;display:grid;place-items:center;border-radius:22px;font-size:1.75rem;box-shadow:0 8px 18px rgba(0,0,0,.18)}
 /* The name panel tucks under the picture so the two read as one piece */
-.testimonials__single .testimonials__avatar+div{flex:1;min-width:0;min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;margin-left:-18px;padding:10px 14px 10px 34px;border-radius:0 18px 18px 0;background:linear-gradient(90deg,rgba(31,92,67,.16),rgba(31,92,67,.05))}
+.testimonials__single .testimonials__avatar+div{flex:1;min-width:0;min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;margin-left:-18px;padding:10px 14px 10px 34px;border-radius:0 18px 18px 0;background:linear-gradient(90deg,rgba(36, 63, 97,.16),rgba(36, 63, 97,.05))}
 .testimonials__single .testimonials__person strong{font-size:1.1rem}

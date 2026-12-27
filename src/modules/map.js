@@ -114,7 +114,7 @@ export function initMap() {
   }).addTo(map);
   fetch("/nigeria.json")
     .then((res) => res.json())
-    .then((shape) => L.geoJSON(shape, { interactive: false, style: { color: "#0f6b45", opacity: 0.85, weight: 2.5, fillColor: "#1f9d63", fillOpacity: 0.07 } }).addTo(map))
+    .then((shape) => L.geoJSON(shape, { interactive: false, style: { color: "#243e61", opacity: 0.85, weight: 2.5, fillColor: "#365d91", fillOpacity: 0.07 } }).addTo(map))
     .catch((error) => console.warn("Border not loaded:", error));
   markerLayer = L.layerGroup().addTo(map);
   // Scroll-zoom is off by default so the map doesn't trap the page scroll

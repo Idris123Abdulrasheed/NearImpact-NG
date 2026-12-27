@@ -11,8 +11,8 @@
   align-items: center;
   gap: 14px;
   padding: 14px 18px;
-  background: #12241c; /* always dark, same reasoning as footer.css */
-  color: #f2f5ee;
+  background: #151f2b; /* always dark, same reasoning as footer.css */
+  color: #eef1f5;
 }
 
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }

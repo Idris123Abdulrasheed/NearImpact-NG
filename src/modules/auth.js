@@ -76,7 +76,7 @@ function confirmLogout() {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.style.cssText = "width:min(20rem,90vw);padding:2.5rem 1.5rem 1.5rem;border:0;border-radius:18px;text-align:center";
-    dialog.innerHTML = `<h3>Log out?</h3><p>Are you sure you want to log out?</p><button type="button" style="padding:12px 28px;border:0;border-radius:999px;background:#1f5c43;color:#fff;font:inherit;cursor:pointer">Yes, log out</button>`;
+    dialog.innerHTML = `<h3>Log out?</h3><p>Are you sure you want to log out?</p><button type="button" style="padding:12px 28px;border:0;border-radius:999px;background:#243f61;color:#fff;font:inherit;cursor:pointer">Yes, log out</button>`;
     const done = (answer) => { dialog.remove(); resolve(answer); };
     dialog.querySelector("button").onclick = () => done(true);
     dialog.addEventListener("cancel", () => done(false));

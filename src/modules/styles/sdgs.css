@@ -63,7 +63,7 @@
 .sdgs__card:hover {
   transform: translateY(-10px);
   border-color: var(--canopy-light);
-  box-shadow: 0 22px 55px rgba(34,197,94,.18);
+  box-shadow: 0 22px 55px rgba(65, 113, 176,.18);
 }
 
 .sdgs__card-image {

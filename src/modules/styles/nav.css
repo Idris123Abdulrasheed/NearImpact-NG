@@ -301,7 +301,7 @@ html:not([data-theme="dark"]) .nav__theme-sun {
   border: 3px solid transparent;
   border-radius: 14px;
   background: transparent;
-  color: rgba(30, 85, 30, 0.922);
+  color: rgba(34, 59, 91, 0.922);
   font-size: 30px;
   transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .1s ease;
 }
@@ -327,7 +327,7 @@ html:not([data-theme="dark"]) .nav__theme-sun {
 .nav__icon-btn.nav__menu-button:active,
 .nav__icon-btn.nav__menu-button[aria-expanded="true"] {
   background: var(--bg);
-  border: 2px solid rgb(121, 161, 62);
+  border: 2px solid rgb(65, 110, 168);
 }
 
 .nav__icon-btn.nav__menu-button:active {
