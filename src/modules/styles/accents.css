@@ -33,3 +33,17 @@ html body{--bg:var(--page-tint);background-color:var(--bg)}
 body #app>.opportunities,body #app>.community,body #app>.faq{background:var(--band-tint)}
 body #app>.opportunities>[class$="__wrap"],body #app>.community>[class$="__wrap"],body #app>.faq>[class$="__wrap"]{background:transparent}
 body #app>.project-list,body #app>.projects,body #app>.sdgs{background:linear-gradient(var(--page-tint),color-mix(in srgb,#b8893f 6%,var(--white)) 50%,var(--page-tint))}
+
+/* Calmer, cooler whites in the light theme (cards, nav, panels) */
+:root:not([data-theme="dark"]){--white:#f7faf9;--paper:#e9efec;--paper-deep:#dde6e2;--page-tint:#edf3f1;--band-tint:#e3ece9}
+body #app>.project-list,body #app>.projects,body #app>.sdgs{background:var(--page-tint)}
+body header.nav,body .nav{background-color:color-mix(in srgb,var(--white) 88%,#5f8f86)}
+
+/* Impactmakers and success stories sit back a little */
+body #app>.community{background:var(--page-tint)}
+body #app>.community [class*="card"]{opacity:.9;box-shadow:none}
+body #app .testimonials__single .testimonials__card{background:color-mix(in srgb,#4f7a66 16%,var(--white));border-color:color-mix(in srgb,#4f7a66 22%,var(--white));box-shadow:0 6px 16px rgba(30,50,45,.08);opacity:.93}
+
+/* Hero buttons, a touch quieter */
+body .hero__cta--primary,body .hero__cta--secondary{opacity:.88;box-shadow:none}
+body .hero__cta--primary:hover,body .hero__cta--secondary:hover{opacity:1}
