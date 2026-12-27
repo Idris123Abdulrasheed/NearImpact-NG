@@ -108,8 +108,8 @@ function cardHtml(story) {
       <div class="testimonials__person">
         <div class="testimonials__avatar${story.avatarClass ? " testimonials__avatar--" + story.avatarClass : ""}">${story.photo ? `<img src="${story.photo}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : story.initials || story.name.slice(0, 2).toUpperCase()}</div>
         <div>
-          <strong>${story.name}</strong>
-          <span>${story.role}</span>
+          <strong title="${story.name}">${story.name}</strong>
+          <span title="${story.role}">${story.role}</span>
         </div>
       </div>
     </article>
