@@ -69,7 +69,11 @@ initUserMenu();
 initHeroSlideshow();
 initTheme();
 
-initMap();
+new IntersectionObserver((entries, observer) => {
+  if (!entries[0].isIntersecting) return;
+  observer.disconnect();
+  initMap();
+}, { rootMargin: "200px" }).observe(document.getElementById("leaflet-map"));
 initLocationFilter();
 initProjectList();
 initOpportunities();

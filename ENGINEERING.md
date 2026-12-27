@@ -31,7 +31,7 @@ Repo: github.com/Idris123Abdulrasheed/NearImpact-NG (branch master)
 - Impact Hours is the sum of activity hours
 
 ## SQL order
-004, 006, 007, 008, 009, 011, then 012, then MAKE_ME_ADMIN. 013 (sign-up fields) goes before new sign-ups. 005 is inside 011. Skip 010.
+004, 006, 007, 008, 009, 011, then 012, then MAKE_ME_ADMIN. 005 is inside 011. Skip 010.
 
 ## Settings
 - Supabase Site URL: the live address. Redirect URLs: `https://near-impact-ng.vercel.app/**` and `http://localhost:5173/**`
@@ -64,4 +64,3 @@ Target: 90+, LCP under 2.5s, TBT under 200ms.
 - [ ] Spam protection on public forms, database backups, error monitoring
 - [ ] Legal review of Privacy and Terms; photo permissions
 - [ ] Automated tests
-- [ ] Google sign-ups have no phone or state; add them to My account

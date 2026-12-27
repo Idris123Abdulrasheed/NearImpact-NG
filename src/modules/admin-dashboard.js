@@ -5,6 +5,7 @@ import { logout } from './auth.js';
 import { supabase } from './supabase.js';
 import { initCsvImport } from './admin-csv.js';
 import { loadEditable, openEditor } from './admin-editor.js';
+import { loadAdmins } from './admin-roles.js';
 import { apiFetch } from './data/api.js';
 import { renderLoader } from './ui/loader.js';
 import { escapeHtml } from './ui/escape-html.js';
@@ -34,6 +35,7 @@ function shell() {
           <button type="button" data-section="team">Team</button>
           <button type="button" data-section="media">Gallery</button>
           <button type="button" data-section="activity">Activities</button>
+          <button type="button" data-section="admins">Admins</button>
         </nav>
         <div class="admin-page__filters">
           <label for="admin-status">Status</label>
@@ -157,7 +159,7 @@ function itemCard(r, all) {
       <input type="url" placeholder="https://…" aria-label="Image address"> <button type="button" data-paste="${r.id}">Preview</button>
       <div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="200" referrerpolicy="no-referrer">` : ''}</div>
     </details></div>
-    <div class="admin-record__actions"><button type="button" data-edit="${r.id}">Edit</button>${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
+    <div class="admin-record__actions"><button type="button" data-edit="${r.id}">Edit</button><button type="button" data-delete="${r.id}" class="is-danger">Delete</button>${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
 }
 const photoPrompt = (r) => [`"${r.title}"`, r.organisation, r.state, 'Nigeria'].filter(Boolean).join(' ');
 function previewPhoto(box, image, save) {
@@ -174,6 +176,12 @@ function previewPhoto(box, image, save) {
   };
 }
 async function handleItem(button) {
+  if (button.dataset.delete) {
+    if (!confirm('Delete this for good? To only hide it, use Reject or Unpublish.')) return;
+    const { data, error } = await supabase.from(state.section).delete().eq('id', Number(button.dataset.delete)).select('id');
+    if (error || !data.length) return alert(error?.message || 'Not deleted. Check your access, or reload to enter your PIN again.');
+    return loadRecords();
+  }
   const message = document.getElementById('admin-message');
   const table = state.section;
   const save = (body) => request('/api/admin/dashboard', { method: 'PATCH', body: JSON.stringify({ table, ...body }) });
@@ -233,6 +241,10 @@ async function loadRecords() {
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
   csv.innerHTML = '';
+  if (state.section === 'admins') {
+    document.querySelector('.admin-page__filters').hidden = true;
+    return loadAdmins(root);
+  }
   if (['impactmaker_profiles', 'faq', 'partner', 'story', 'team', 'media', 'activity'].includes(state.section)) {
     document.querySelector('.admin-page__filters').hidden = true;
     return loadEditable(root, state.section);
@@ -307,7 +319,7 @@ export async function initAdminDashboard() {
       await loadRecords();
       return;
     }
-    const item = event.target.closest('[data-item], [data-photo], [data-paste]');
+    const item = event.target.closest('[data-item], [data-photo], [data-paste], [data-delete]');
     if (item) return handleItem(item);
     const review = event.target.closest('[data-review]');
     if (!review) return;

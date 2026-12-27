@@ -17,7 +17,8 @@ export default async function handler(req, res) {
     if (['approved', 'rejected', 'pending'].includes(input.status)) change.status = input.status;
     if (input.image && /^https:\/\//i.test(input.image || '')) change.image = input.image;
     if (!Object.keys(change).length) return res.status(400).json({ error: 'Nothing to change' });
-    const { error } = await client.from(table).update(change).eq('id', id);
+    const { data: changed, error } = await client.from(table).update(change).eq('id', id).select('id');
+    if (!error && !changed.length) return res.status(403).json({ error: 'No permission, or your PIN expired. Reload the page.' });
     if (error) return res.status(500).json({ error: 'Could not save' });
     return res.status(200).json({ ok: true });
   }
