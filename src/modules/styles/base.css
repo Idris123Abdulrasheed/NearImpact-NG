@@ -12,17 +12,17 @@
    Our design system is called "Canopy & Contour", it should feel natural and earthy.*/
 :root {
   /* ink & text */
-  --ink: #151f2b;
-  --ink-soft: #39424d;
-  --muted: #606771;
-  --muted-light: #8c929a;
+  --ink: #182821;
+  --ink-soft: #3c4a42;
+  --muted: #626e65;
+  --muted-light: #8e9890;
   --white: #ffffff;
 
   /* canopy green -- primary brand */
-  --canopy: #243f61;
-  --canopy-dark: #192c45;
-  --canopy-light: #41618b;
-  --canopy-tint: #e1e6ec;
+  --canopy: #2b5a44;
+  --canopy-dark: #1e4030;
+  --canopy-light: #4c8168;
+  --canopy-tint: #e4eae3;
 
   /* sun ochre -- energy, warmth */
   --sun: #d9a441;
@@ -46,10 +46,10 @@
   --plum-tint: #eae3ee;
 
   /* surfaces */
-  --paper: #eef1f5;
-  --paper-deep: #e0e5ec;
-  --line: #d2d8e0;
-  --line-green: #bcc5d0;
+  --paper: #f2f4ef;
+  --paper-deep: #e7eae2;
+  --line: #d8ded4;
+  --line-green: #bfcdc0;
 
   /* type */
   --font-display: "Space Grotesk", sans-serif;
@@ -90,29 +90,29 @@
   --mono: var(--font-mono);
 
   /* shared shadow value for  map + project-list components */
-  --shadow: 0 10px 24px -8px rgba(21, 31, 43, 0.18), 0 2px 6px rgba(21, 31, 43, 0.08);
+  --shadow: 0 10px 24px -8px rgba(24, 40, 33, 0.18), 0 2px 6px rgba(24, 40, 33, 0.08);
 }
 
 /* Dark mode: overrides only the surface/text tokens. Every component adapts automatically;
    no per-component dark rules needed, which is our aim of a token system. */
 [data-theme="dark"] {
-  --ink: #eaedf2;
-  --ink-soft: #cbd1d8;
-  --muted: #9aa0a8;
-  --muted-light: #747d8a;
-  --white: #1a2028;
+  --ink: #eef1eb;
+  --ink-soft: #d0d6cd;
+  --muted: #9ca69d;
+  --muted-light: #7a8677;
+  --white: #1c2620;
 
-  --canopy-tint: #202b3a;
+  --canopy-tint: #23362c;
   --sun-tint: #3a2f18;
   --indigo-tint: #1c2636;
   --clay-tint: #35211a;
   --rose-tint: #33202a;
   --plum-tint: #241f30;
 
-  --paper: #13171d;
-  --paper-deep: #0f1318;
-  --line: #28303b;
-  --line-green: #303a48;
+  --paper: #141c17;
+  --paper-deep: #101713;
+  --line: #2b3830;
+  --line-green: #334537;
 
   /* The one semantic token above with no dual-mode primitive underneath
      it, so it needs an explicit dark value here.  */
@@ -268,7 +268,7 @@ label:has(:required)>span:first-child::after{content:" *";color:#c0392b}
 
 /* File pickers */
 input[type=file]{box-sizing:border-box;width:100%;padding:14px;border:2px dashed var(--line);border-radius:16px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
-input[type=file]::file-selector-button{margin-right:12px;padding:10px 18px;border:0;border-radius:999px;background:#243f61;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+input[type=file]::file-selector-button{margin-right:12px;padding:10px 18px;border:0;border-radius:999px;background:#2b5a47;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 input[type=file].has-file{color:transparent}
 .file-preview{margin:10px 0 0;text-align:center;font-size:.85rem;overflow-wrap:anywhere}
 .file-preview img{display:block;max-width:100%;max-height:180px;margin:0 auto 6px;border-radius:14px}

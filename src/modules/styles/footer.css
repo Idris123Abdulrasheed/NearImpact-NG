@@ -2,7 +2,7 @@
 
 
 .footer {
-  background: #151f2b;
+  background: #182821;
   padding: 48px 32px 20px;
   color: #ffffff;
   text-align: left;
@@ -114,7 +114,7 @@
 }
 
 .footer__newsletter-status.is-success {
-  color: #9fb6d4;
+  color: #a6cdb6;
 }
 
 /* visually hidden, still announced by screen readers */
@@ -352,7 +352,7 @@
 .footer__contact-link small,.footer p{opacity:1}
 
 /* Readable footer text on the dark green */
-.footer .footer__brand p:not(.is-error),.footer .footer__contact-link small,.footer .footer__bottom p{color:#dfe3e8;opacity:1}
+.footer .footer__brand p:not(.is-error),.footer .footer__contact-link small,.footer .footer__bottom p{color:#e0e7e3;opacity:1}
 
 /* Tablet: brand across the top, then three columns. PC: four columns in one row. */
 @media(min-width:600px){

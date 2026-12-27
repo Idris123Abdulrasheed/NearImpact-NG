@@ -22,13 +22,13 @@
   box-shadow:
     0 0 0 1px var(--canopy),
     0 0 0 56px transparent,
-    0 0 0 57px rgba(36, 63, 97, 0.16),
+    0 0 0 57px rgba(43, 90, 68, 0.16),
     0 0 0 112px transparent,
-    0 0 0 113px rgba(36, 63, 97, 0.12),
+    0 0 0 113px rgba(43, 90, 68, 0.12),
     0 0 0 178px transparent,
-    0 0 0 179px rgba(36, 63, 97, 0.08),
+    0 0 0 179px rgba(43, 90, 68, 0.08),
     0 0 0 254px transparent,
-    0 0 0 255px rgba(36, 63, 97, 0.05);
+    0 0 0 255px rgba(43, 90, 68, 0.05);
   pointer-events: none;
   z-index: 2;
 }
@@ -213,7 +213,7 @@
     
     color:#fff;
     
-    box-shadow:0 15px 35px rgba(36, 63, 97,.25);
+    box-shadow:0 15px 35px rgba(43, 90, 68,.25);
   }
   
   .hero__cta--primary:hover{
@@ -256,8 +256,8 @@
   .hero__gradient {
     background-image: linear-gradient(
       to bottom,
-      rgba(238, 241, 245, 0.25) 0%,
-      rgba(238, 241, 245, 0.15) 100%
+      rgba(242, 244, 239, 0.25) 0%,
+      rgba(242, 244, 239, 0.15) 100%
     );
   }
 
@@ -306,8 +306,8 @@
   .hero__gradient {
     background-image: linear-gradient(
       to bottom,
-      rgba(238, 241, 245, 0.3) 0%,
-      rgba(238, 241, 245, 0.2) 100%
+      rgba(242, 244, 239, 0.3) 0%,
+      rgba(242, 244, 239, 0.2) 100%
     );
   }
 

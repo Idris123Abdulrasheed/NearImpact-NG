@@ -262,9 +262,9 @@
 .project-list__card-overlay .project-list__card-meta,.project-list__card-overlay .project-list__card-meta *{color:#fff}
 
 /* A compact dark footer that carries on from the picture, with no dividing line */
-.project-list__card .project-list__card-content{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0;padding:12px 18px 16px;background:#131e2d;color:#fff}
+.project-list__card .project-list__card-content{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0;padding:12px 18px 16px;background:#172a22;color:#fff}
 .project-list__card .project-list__card-footer{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0;border:0}
-.project-list__card .project-list__card-volunteers{color:#cfd8e3}
+.project-list__card .project-list__card-volunteers{color:#d2e0d8}
 .project-list__card .project-list__card-sdg-tags span{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.project-list__card .project-list__view-btn{width:auto;flex:none;margin:0;padding:9px 18px;border:0;border-radius:999px;background:#fff;color:#131e2d;font-weight:700}
-.project-list__card-cover::after{background:linear-gradient(transparent 25%,rgba(19, 30, 45,.55) 65%,#131e2d)}
+.project-list__card .project-list__view-btn{width:auto;flex:none;margin:0;padding:9px 18px;border:0;border-radius:999px;background:#fff;color:#172a22;font-weight:700}
+.project-list__card-cover::after{background:linear-gradient(transparent 25%,rgba(23, 42, 34,.55) 65%,#172a22)}

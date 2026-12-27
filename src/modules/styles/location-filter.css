@@ -120,27 +120,27 @@
 
 .location-filter__locate-btn {
   flex: 1 1 0;
-  color: #243f61;
-  background: #6a8ebd95;
+  color: #2b5a44;
+  background: #97b17695;
   box-shadow: var(--shadow);
 
 }
 
 .location-filter__clear-btn {
   flex: 0 0 auto;
-  background: #1b2f4822;
-  color: #39424d;
+  background: #184c2c22;
+  color: #3c4a42;
   box-shadow: var(--shadow);
 }
 
 [data-theme="dark"] .location-filter__locate-btn {
-  background: #1c2837;
-  color: #bfcfe3;
+  background: #203328;
+  color: #c4dece;
 }
 
 [data-theme="dark"] .location-filter__clear-btn {
-  background: #373f49;
-  color: #c7cdd4;
+  background: #3a4646;
+  color: #cad2c9;
 }
 
 .location-filter__locate-btn:hover {
