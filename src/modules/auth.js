@@ -56,12 +56,12 @@ export async function login(email, password, remember = false) {
   return user;
 }
 
-export async function register(name, email, role, password) {
+export async function register(name, email, role, password, details = {}) {
   setRememberSession(true);
   const { data, error } = await client().auth.signUp({
     email,
     password,
-    options: { data: { name, role } }, // the database trigger copies these to profiles
+    options: { data: { name, role, ...details } }, // the database trigger copies these to profiles
   });
   if (error) throw new Error(error.message);
   // With "Confirm email" on (at launch) there is no session yet.

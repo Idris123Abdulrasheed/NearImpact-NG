@@ -1,3 +1,4 @@
+import { STATE_LGAS } from "./data/state-lgas.js";
 import { supabase } from "./supabase.js";
 import "./styles/glass.css";
 import "./styles/auth-form.css";
@@ -34,6 +35,7 @@ const MODES = {
 
 // Keep in sync with ALLOWED_ROLES in api/auth/register.js.
 const ROLES = [
+  { value: "team", label: "NearImpact team" },
   { value: "student", label: "Student" },
   { value: "volunteer", label: "Volunteer" },
   { value: "organisation", label: "Organisation or NGO" },
@@ -108,6 +110,24 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
             <option value="" disabled selected>Select your role</option>
             ${roleOptions}
           </select>
+        </label>
+
+        <label class="auth-form__field glass-field" data-modes="register">
+          <span>Phone number</span>
+          <input type="tel" name="phone" autocomplete="tel" placeholder="08012345678" maxlength="20">
+        </label>
+
+        <label class="auth-form__field glass-field" data-modes="register">
+          <span>State you live in</span>
+          <select name="state">
+            <option value="" disabled selected>Select your state</option>
+            ${Object.keys(STATE_LGAS).map((s) => `<option>${s}</option>`).join("")}
+          </select>
+        </label>
+
+        <label class="auth-form__field glass-field" data-modes="register">
+          <span>School or organisation (optional)</span>
+          <input type="text" name="organisation" autocomplete="organization" maxlength="150">
         </label>
 
         ${passwordField({
@@ -267,6 +287,16 @@ async function handleSubmit(e, root) {
     return;
   }
 
+  const phone = value("phone").replace(/[\s()-]/g, "");
+  if (mode === "register" && !/^(\+234|0)[789][01]\d{8}$/.test(phone)) {
+    showError(root, "Enter a Nigerian phone number, like 08012345678.");
+    return;
+  }
+  if (mode === "register" && !value("state")) {
+    showError(root, "Select your state.");
+    return;
+  }
+
   if (mode === "register") {
     if (password.length < MIN_PASSWORD_LENGTH) {
       showError(root, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
@@ -280,7 +310,7 @@ async function handleSubmit(e, root) {
 
   submitBtn.disabled = true;
   try {
-    if (mode === "register") await register(value("name").trim(), email, value("role"), password);
+    if (mode === "register") await register(value("name").trim(), email, value("role"), password, { phone, state: value("state"), organisation: value("organisation").trim() });
     else await login(email, password, form.elements.namedItem("remember").checked);
     form.reset();
     // Nothing else to do here: login-page.js sees the new user through

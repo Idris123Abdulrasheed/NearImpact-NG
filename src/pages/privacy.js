@@ -101,6 +101,11 @@ mountDocPage({
       paragraphs: ["NearImpact stores accounts and content with Supabase and is hosted on Vercel. Maps load from OpenStreetMap, videos may play from YouTube, and some pictures load from other websites. These services receive technical details such as your IP address. Your browser also keeps a copy of public listings so pages open faster."],
     },
 {
+      id: "registration",
+      heading: "Details you give when you register",
+      paragraphs: ["We ask for your name, email, phone number, state, role and, if you wish, your school or organisation. We use them to run your account, contact you about your activity and understand where our community is. They are not shown publicly."],
+    },
+    {
       id: "photos",
       heading: "Names, photos and stories",
       paragraphs: ["Team profiles, stories, photos and videos may identify people. If you appear on NearImpact and want your content corrected or removed, contact us using the details below."],
