@@ -5,17 +5,17 @@ dist-ssr
 # Secrets: only the example file is committed
 .env
 .env.*
-!.env.example
 *.local
 certs/
 .vercel
+!.env.local.example
 
 # Logs and editor files
 *.log
-.vscode/*
-!.vscode/extensions.json
 .idea
+.vscode/*
 .DS_Store
+!.vscode/extensions.json
 
 # Backups hold personal data: never commit them
 backups/

@@ -50,7 +50,7 @@ const MIN_PASSWORD_LENGTH = 8;
 // `icon` is a key into icons.js. Real OAuth later: turn each button
 // into a link to its /api/auth/<id> start route.
 // After enabling a provider in Supabase, put its id here: google: "google", linkedin: "linkedin_oidc"
-const OAUTH_READY = { google: null, linkedin: null };
+const OAUTH_READY = { google: "google", linkedin: "linkedin_oidc" };
 const SOCIAL_PROVIDERS = [
   { id: "google", label: "Continue with Google", name: "Google", icon: "google" },
   { id: "linkedin", label: "Continue with LinkedIn", name: "LinkedIn", icon: "linkedinBrand" },
