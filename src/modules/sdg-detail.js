@@ -1,3 +1,4 @@
+import { SDG_NIGERIA } from "./data/sdg-nigeria.js";
 import "./styles/sdg-detail.css";
 import { ALL_GOALS, SDG_SOURCES, getSdgById, goalUrl } from "./data/sdg-data.js";
 import { PROJECTS } from "./data/projects.js";
@@ -75,12 +76,25 @@ function pagerHtml(goal) {
     </nav>`;
 }
 
+// The newest national figure we have, always shown with its year and source.
+function nigeriaHtml(id) {
+  const d = SDG_NIGERIA[id];
+  if (!d) return "";
+  return `
+    <section class="sdg-detail__section sdg-detail__nigeria">
+      <h2>Nigeria today</h2>
+      <p class="sdg-detail__figure">${escapeHtml(d.figure)}</p>
+      <p><strong>${escapeHtml(d.unit)}</strong> (${escapeHtml(d.year)})</p>
+      <p>${escapeHtml(d.summary)}</p>
+      <p><a href="${escapeHtml(d.url)}" target="_blank" rel="noopener">Source: ${escapeHtml(d.source)}</a></p>
+    </section>`;
+}
+
 function sourcesHtml() {
   return `
     <footer class="sdg-detail__sources">
       <h2>Sources and further reading</h2>
       <ul>${SDG_SOURCES.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a></li>`).join("")}</ul>
-      <p>Some figures come from the 2017 Youth4GG guide and the UNDP booklet and may be out of date. Check the UN for the latest numbers.</p>
     </footer>`;
 }
 
@@ -127,14 +141,7 @@ function renderGoal(goal) {
         <a class="sdg-detail__more" href="https://sdgs.un.org/goals/goal${goal.id}" target="_blank" rel="noopener">See every official target on the UN site</a>
       </section>
 
-      <section class="sdg-detail__section">
-        <h2>Did you know?</h2>
-        <div class="sdg-detail__facts">
-          ${goal.facts
-            .map((f) => `<figure><blockquote>${escapeHtml(f.text)}</blockquote><figcaption>${escapeHtml(f.source)}</figcaption></figure>`)
-            .join("")}
-        </div>
-      </section>
+      ${nigeriaHtml(goal.id)}
 
       <section class="sdg-detail__section">
         <h2>How can you start?</h2>

@@ -482,3 +482,6 @@
     padding: 14px 32px;
   }
 }
+
+.sdg-detail__figure{margin:0;font-size:3rem;font-weight:800;line-height:1.1;color:var(--canopy)}
+.sdg-detail__nigeria a{color:var(--canopy);overflow-wrap:anywhere}

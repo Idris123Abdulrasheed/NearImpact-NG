@@ -211,7 +211,6 @@ vite.config.js
 | 1 | Supabase database and storage backups; error monitoring |
 | 2 | Google and LinkedIn sign-in; phone, state and terms consent for social sign-ups |
 | 2 | Upload real projects and opportunities; replace sample stories and placeholder partners |
-| 2 | SDG data with sources |
 | 2 | CAC registration, legal check of Privacy and Terms |
 | 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
 | 3 | Hide tabs editors cannot change; limit subscriber access |
@@ -221,6 +220,17 @@ vite.config.js
 - Weekly: `npm run backup`, then copy the `backups/` folder to a private drive. It holds personal data.
 - Weekly: Supabase > Table Editor > `error_logs`; server errors are in Vercel > Logs.
 - New SQL: `014_errors_and_social.sql`.
+
+## Weekly checks
+**Backup:** run `npm run backup`. It saves tables, the user list and uploaded files into `backups/`. Copy that folder somewhere private. If any line says FAILED, fix it or ask for help with that line.
+
+**Errors:** open Supabase > Table Editor > `error_logs` (it sends no email).
+1. No new rows: nothing to do.
+2. Sort by `created_at` and look for a `message` that repeats.
+3. Open the `page` shown and try to reproduce the problem.
+4. Send the page, message and what you did to whoever fixes it.
+5. After the fix, check no new rows appear, then delete the old ones.
+A single odd row is often a visitor's browser or poor network.
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).
