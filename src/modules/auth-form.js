@@ -1,3 +1,4 @@
+import { renderLoader } from "./ui/loader.js";
 import { attachRegisterChecks } from "./ui/register-checks.js";
 import { STATE_LGAS } from "./data/state-lgas.js";
 import { supabase } from "./supabase.js";
@@ -250,6 +251,19 @@ export function focusAuthForm(root) {
 }
 
 // ⑤ SUBMISSION:
+// Shows a spinner in the button while we wait; call the returned function to restore it.
+function showBusy(button, text) {
+  const before = button.innerHTML;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.innerHTML = `${renderLoader({ size: "sm", label: text })} ${text}`;
+  return () => {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.innerHTML = before;
+  };
+}
+
 async function handleSubmit(e, root) {
   e.preventDefault();
   const form = e.currentTarget;
@@ -270,10 +284,11 @@ async function handleSubmit(e, root) {
     return;
   }
 
-  // UI only for now: no email service is connected, so we say so
-  // plainly instead of pretending a link was sent.
   if (mode === "forgot") {
+    const stop = showBusy(submitBtn, "Sending link…");
     const { error } = await supabase.auth.resetPasswordForEmail(value("email").trim(), { redirectTo: `${location.origin}/account.html` });
+    stop();
+    if (error) console.warn("Reset email failed:", error.message);
     showNotice(root, error ? `We couldn't send the link. Please try again later or message us at ${contactLink()}.` : "If that email has an account, a reset link is on its way.");
     return;
   }
@@ -310,7 +325,7 @@ async function handleSubmit(e, root) {
     }
   }
 
-  submitBtn.disabled = true;
+  const stop = showBusy(submitBtn, mode === "register" ? "Creating account…" : "Logging in…");
   try {
     if (mode === "register") await register(value("name").trim(), email, value("role"), password, { phone, state: value("state"), organisation: value("organisation").trim() });
     else await login(email, password, form.elements.namedItem("remember").checked);
@@ -320,7 +335,7 @@ async function handleSubmit(e, root) {
   } catch (err) {
     showError(root, err.message || "Something went wrong. Try again.");
   } finally {
-    submitBtn.disabled = false;
+    stop();
   }
 }
 
