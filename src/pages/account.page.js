@@ -1,24 +1,65 @@
 import { mountPage } from './page-shell.js';
 import { supabase } from '../modules/supabase.js';
-import '../modules/styles/showcase.css';
+import { RULES } from '../modules/ui/register-checks.js';
+import '../modules/styles/account.css';
+
+const field = (name, label) => `<label>${label}
+  <input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required></label>`;
 
 mountPage({
-  title: 'My account',
-  html: `<main class="showcase"><h1>My account</h1><form id="account" style="max-width:360px;margin:auto;display:grid;gap:12px">
-    <label>Name <input name="name" maxlength="100" style="width:100%;padding:10px"></label>
-    <label>New password (leave empty to keep it) <input name="password" type="password" minlength="8" autocomplete="new-password" style="width:100%;padding:10px"></label>
-    <button type="submit" style="padding:12px">Save</button><p role="status"></p></form></main>`,
+  title: 'Reset password',
+  html: `<main class="account"><div class="account__card">
+    <h1>Reset password</h1><p class="account__intro">Choose a new password for your account.</p>
+    <form id="reset" novalidate>
+      ${field('password', 'New password')}
+      <div class="account__bar"><i></i></div>
+      <ul>${RULES.map(([text]) => `<li>${text}</li>`).join('')}</ul>
+      ${field('confirm', 'Confirm new password')}
+      <p class="account__match"></p>
+      <label class="account__show"><input type="checkbox" id="show"> Show passwords</label>
+      <button type="submit">Reset password</button>
+      <p class="account__note" role="status"></p>
+    </form>
+  </div></main>`,
   onMounted: async () => {
-    const form = document.getElementById('account');
-    const note = form.querySelector('[role="status"]');
+    const form = document.getElementById('reset');
+    const { password, confirm } = form.elements;
+    const button = form.querySelector('button');
+    const note = form.querySelector('.account__note');
+    const match = form.querySelector('.account__match');
+    const score = () => RULES.filter(([, test]) => test(password.value)).length;
+    const say = (text, ok = false) => { note.textContent = text; note.classList.toggle('is-ok', ok); };
+
+    form.addEventListener('input', () => {
+      const bar = form.querySelector('.account__bar i');
+      bar.style.width = `${(score() / RULES.length) * 100}%`;
+      bar.style.background = `hsl(${(score() / RULES.length) * 120} 65% 40%)`;
+      form.querySelectorAll('li').forEach((li, i) => li.classList.toggle('is-met', RULES[i][1](password.value)));
+      const same = password.value === confirm.value;
+      match.textContent = confirm.value ? (same ? '✓ Passwords match' : '✗ Passwords do not match') : '';
+      match.classList.toggle('is-ok', same);
+    });
+    form.querySelector('#show').onchange = (e) => {
+      password.type = confirm.type = e.target.checked ? 'text' : 'password';
+    };
+
     const { data } = await supabase.auth.getSession();
-    if (!data.session) { note.textContent = 'Sign in first, or open the newest password reset link from your email.'; return; }
-    form.elements.name.value = data.session.user.user_metadata.name || data.session.user.user_metadata.full_name || '';
+    if (!data.session) {
+      button.disabled = true;
+      say('This link has expired. Use “Forgot password” on the login page to get a new one.');
+      return;
+    }
     form.onsubmit = async (event) => {
       event.preventDefault();
-      const password = form.elements.password.value;
-      const { error } = await supabase.auth.updateUser({ data: { name: form.elements.name.value.trim() }, ...(password ? { password } : {}) });
-      note.textContent = error ? error.message : 'Saved.';
+      if (score() < RULES.length) return say('Meet all the password points first.');
+      if (password.value !== confirm.value) return say('Passwords do not match.');
+      button.disabled = true;
+      const { error } = await supabase.auth.updateUser({ password: password.value });
+      button.disabled = false;
+      if (error) return say(error.message);
+      form.reset();
+      form.dispatchEvent(new Event('input'));
+      say('Your password has been reset. You can now use it to log in.', true);
     };
   },
 });

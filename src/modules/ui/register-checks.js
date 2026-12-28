@@ -1,5 +1,5 @@
 // Sign-up helpers, kept apart from the auth form: strength meter, match check, required fields.
-const RULES = [
+export const RULES = [
   ['8+ characters', (v) => v.length >= 8],
   ['A number', (v) => /\d/.test(v)],
   ['A symbol', (v) => /[^A-Za-z0-9]/.test(v)],
