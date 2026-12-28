@@ -62,7 +62,7 @@ export async function register(name, email, role, password, details = {}) {
   const { data, error } = await client().auth.signUp({
     email,
     password,
-    options: { data: { name, role, ...details } }, // the database trigger copies these to profiles
+    options: { data: { name, role, ...details }, emailRedirectTo: `${location.origin}/` }, // the database trigger copies these to profiles
   });
   if (error) throw new Error(error.message);
   // With "Confirm email" on (at launch) there is no session yet.

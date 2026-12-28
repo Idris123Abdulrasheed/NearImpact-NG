@@ -16,3 +16,6 @@ certs/
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# Backups hold personal data: never commit them
+backups/

@@ -1,3 +1,5 @@
+import './modules/ui/error-monitor.js';
+import './modules/ui/complete-profile.js';
 import './modules/ui/file-preview.js';
 // The composition root where every component gets assembled.
 // DEVELOPERS NOTE at the bottom explains the render-then-init split

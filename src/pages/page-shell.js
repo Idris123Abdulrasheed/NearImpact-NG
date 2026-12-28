@@ -1,3 +1,5 @@
+import '../modules/ui/error-monitor.js';
+import '../modules/ui/complete-profile.js';
 import '../modules/ui/file-preview.js';
 import "../modules/styles/base.css";
 import { renderNav, initNav } from "../modules/nav.js";

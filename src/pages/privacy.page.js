@@ -61,6 +61,7 @@ mountDocPage({
       items: [
         "<strong>Vercel</strong> hosts the website and its server functions.",
         "<strong>Supabase</strong> handles sign-in and stores our database and uploaded files.",
+        "<strong>Our error log</strong> records the page and error message when something breaks, so we can fix it.",
         "<strong>OpenStreetMap</strong> supplies the map images. Your browser requests them directly, so their servers can see your IP address.",
         "<strong>Google Fonts</strong> supplies the site's typefaces, with the same effect.",
       ],

@@ -332,7 +332,10 @@ async function handleSubmit(e, root) {
     // Nothing else to do here: login-page.js sees the new user through
     // auth.js's subscribe() and redirects.
   } catch (err) {
-    showError(root, err.message || "Something went wrong. Try again.");
+    if (err.message?.startsWith("Check your email")) {
+      form.reset();
+      showNotice(root, "Almost done. We've emailed you a confirmation link. Open it, then log in. Check your spam folder too.");
+    } else showError(root, err.message || "Something went wrong. Try again.");
   } finally {
     stop();
   }
@@ -366,7 +369,7 @@ export function initAuthForm(root) {
       const name = SOCIAL_PROVIDERS.find((p) => p.id === provider.dataset.provider)?.name;
       const oauth = OAUTH_READY[provider.dataset.provider];
       if (oauth) {
-        supabase.auth.signInWithOAuth({ provider: oauth, options: { redirectTo: `${location.origin}/account.html` } });
+        supabase.auth.signInWithOAuth({ provider: oauth, options: { redirectTo: `${location.origin}/` } });
         return;
       }
       showNotice(root, `${name} sign-in is coming soon. For now, continue with your email below.`);
