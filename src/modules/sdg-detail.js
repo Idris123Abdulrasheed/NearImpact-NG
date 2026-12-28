@@ -21,7 +21,7 @@ function cardGrid(items, cls) {
 // ② RENDERING — SHARED PIECES:
 function bannerHtml(goal, headline) {
   return `
-    <header class="sdg-detail__banner" style="--sdg-color:color-mix(in srgb, ${goal.color} 62%, #848e89);--sdg-ink:${goal.ink}">
+    <header class="sdg-detail__banner" style="--sdg-color:color-mix(in srgb, ${goal.color} 80%, #848e89);--sdg-ink:${goal.ink}">
       <div class="sdg-detail__banner-text">
         <span class="sdg-detail__banner-number" aria-hidden="true">${goal.id}</span>
         <p class="sdg-detail__banner-label">${goal.id === 18 ? "Global Goals" : `Goal ${goal.id}`}</p>
@@ -108,7 +108,7 @@ function projectsHtml(goal) {
 // ④ RENDERING — GOALS 1-17:
 function renderGoal(goal) {
   return `
-    <main class="sdg-detail" style="--sdg-color:color-mix(in srgb, ${goal.color} 62%, #848e89);--sdg-ink:${goal.ink}">
+    <main class="sdg-detail" style="--sdg-color:color-mix(in srgb, ${goal.color} 80%, #848e89);--sdg-ink:${goal.ink}">
       ${crumbsHtml(goal)}
       ${bannerHtml(goal, goal.tagline)}
 
@@ -166,7 +166,7 @@ function renderGoal(goal) {
 // ⑤ RENDERING — GOAL 18:
 function renderWayForward(goal) {
   return `
-    <main class="sdg-detail" style="--sdg-color:color-mix(in srgb, ${goal.color} 62%, #848e89);--sdg-ink:${goal.ink}">
+    <main class="sdg-detail" style="--sdg-color:color-mix(in srgb, ${goal.color} 80%, #848e89);--sdg-ink:${goal.ink}">
       ${crumbsHtml(goal)}
       ${bannerHtml(goal, goal.tagline)}
 

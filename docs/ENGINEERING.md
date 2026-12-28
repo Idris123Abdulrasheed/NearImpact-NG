@@ -204,14 +204,15 @@ vite.config.js
 ## Technical debt
 | Priority | Item |
 |---|---|
-| 2 | Replace Gmail SMTP (`smtp.gmail.com`) with a transactional service on our own domain, e.g. Resend; then revoke the Gmail app password |
+| 2 | Buy a domain (needed before the email move and for launch) |
+| 2 | After the domain: move email from Gmail SMTP (`smtp.gmail.com`) to Mailjet SMTP, set up its DNS records, then revoke the Gmail app password |
 | 1 | Brevo SMTP, test password reset, then Confirm email |
 | 1 | Security review: database rules, uploads, form spam; approval of website submissions ignores sections and PIN |
 | 1 | Supabase database and storage backups; error monitoring |
 | 2 | Google and LinkedIn sign-in; phone, state and terms consent for social sign-ups |
 | 2 | Upload real projects and opportunities; replace sample stories and placeholder partners |
 | 2 | SDG data with sources |
-| 2 | Domain name, CAC registration, legal check of Privacy and Terms |
+| 2 | CAC registration, legal check of Privacy and Terms |
 | 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
 | 3 | Strength meter on My account; hide tabs editors cannot change; limit subscriber access |
 | 3 | Automated tests; thorough About Us, Privacy and Terms rewrite |

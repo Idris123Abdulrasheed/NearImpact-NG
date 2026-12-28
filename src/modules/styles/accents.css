@@ -25,7 +25,7 @@ body .map__frame:not(.is-fullscreen) .map__canvas{border:0;border-radius:0}
 body #leaflet-map.leaflet-container{background:#e7ebe7}
 
 /* The calmer SDG look wherever a goal picture appears */
-img[src*="/sdgs/"]{filter:saturate(.42) brightness(1.08)}
+img[src*="/sdgs/"]{filter:saturate(.62) brightness(1.06)}
 
 /* A soft paper tone instead of flat white, with gentle bands between sections */
 :root{--page-tint:color-mix(in srgb,#3f7a5c 5%,var(--white));--band-tint:color-mix(in srgb,#3f7a5c 11%,var(--white))}
@@ -47,3 +47,14 @@ body #app .testimonials__single .testimonials__card{background:color-mix(in srgb
 /* Hero buttons, a touch quieter */
 body .hero__cta--primary,body .hero__cta--secondary{opacity:.97;box-shadow:0 6px 16px rgba(20,50,38,.18)}
 body .hero__cta--primary:hover,body .hero__cta--secondary:hover{opacity:1}
+
+/* Flat buttons everywhere: no drop shadow, shine or lift */
+html body :is(button,[class*="btn"],[class*="cta__"],[class*="hero__cta"],[class*="submit"],[class*="__apply"]):not(.hero__dot):not([class*="section"]),
+html body :is(button,[class*="btn"],[class*="hero__cta"],[class*="submit"]):not(.hero__dot):is(:hover,:active){box-shadow:none;text-shadow:none}
+/* Remove the lift on hover only where it exists, so centred buttons stay in place */
+html body :is(.glass-btn,[class*="cta__"],[class*="hero__cta"]):is(:hover,:active){transform:none}
+html body :is([class*="btn"],[class*="hero__cta"],[class*="submit"])::before,
+html body :is([class*="btn"],[class*="hero__cta"],[class*="submit"])::after{box-shadow:none;background-image:none}
+html body .glass-btn{background-image:none}
+/* Keyboard users still see where they are */
+html body :is(button,a):focus-visible{outline:3px solid color-mix(in srgb,#3f7a5c 60%,transparent);outline-offset:2px}
