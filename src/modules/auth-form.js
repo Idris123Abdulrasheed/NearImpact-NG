@@ -1,4 +1,3 @@
-import { renderLoader } from "./ui/loader.js";
 import { attachRegisterChecks } from "./ui/register-checks.js";
 import { STATE_LGAS } from "./data/state-lgas.js";
 import { supabase } from "./supabase.js";
@@ -256,7 +255,7 @@ function showBusy(button, text) {
   const before = button.innerHTML;
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
-  button.innerHTML = `${renderLoader({ size: "sm", label: text })} ${text}`;
+  button.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> ${text}`;
   return () => {
     button.disabled = false;
     button.removeAttribute("aria-busy");
@@ -289,7 +288,7 @@ async function handleSubmit(e, root) {
     const { error } = await supabase.auth.resetPasswordForEmail(value("email").trim(), { redirectTo: `${location.origin}/account.html` });
     stop();
     if (error) console.warn("Reset email failed:", error.message);
-    showNotice(root, error ? `We couldn't send the link. Please try again later or message us at ${contactLink()}.` : "If that email has an account, a reset link is on its way.");
+    showNotice(root, error ? `We couldn't send the link. Please try again later or message us at ${contactLink()}.` : "Check your email. If you have an account with us, your password reset link will arrive shortly. Look in your spam folder too.");
     return;
   }
 

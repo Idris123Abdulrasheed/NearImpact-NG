@@ -204,6 +204,7 @@ vite.config.js
 ## Technical debt
 | Priority | Item |
 |---|---|
+| 2 | Replace Gmail SMTP (`smtp.gmail.com`) with a transactional service on our own domain, e.g. Resend; then revoke the Gmail app password |
 | 1 | Brevo SMTP, test password reset, then Confirm email |
 | 1 | Security review: database rules, uploads, form spam; approval of website submissions ignores sections and PIN |
 | 1 | Supabase database and storage backups; error monitoring |

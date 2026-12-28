@@ -289,3 +289,7 @@
 .pw-meter li.is-met::before{content:"✓ "}
 .pw-meter li.is-met,.pw-match.is-met{color:#1f8a4c}
 .pw-match{margin:0;font-size:.85rem;color:#c0392b}
+
+/* Spinner inside a busy button */
+.btn-spinner{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:btn-spin .7s linear infinite}
+@keyframes btn-spin{to{transform:rotate(360deg)}}

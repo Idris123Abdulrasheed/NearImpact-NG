@@ -54,12 +54,15 @@ mountPage({
       if (score() < RULES.length) return say('Meet all the password points first.');
       if (password.value !== confirm.value) return say('Passwords do not match.');
       button.disabled = true;
+      button.textContent = 'Resetting…';
       const { error } = await supabase.auth.updateUser({ password: password.value });
-      button.disabled = false;
-      if (error) return say(error.message);
-      form.reset();
-      form.dispatchEvent(new Event('input'));
-      say('Your password has been reset. You can now use it to log in.', true);
+      if (error) {
+        button.disabled = false;
+        button.textContent = 'Reset password';
+        return say(error.message);
+      }
+      say('Password changed. Taking you to your account…', true);
+      setTimeout(() => location.replace('/'), 1500); // already signed in by the reset link
     };
   },
 });
