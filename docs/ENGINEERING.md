@@ -214,3 +214,8 @@ vite.config.js
 | 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
 | 3 | Strength meter on My account; hide tabs editors cannot change; limit subscriber access |
 | 3 | Automated tests; thorough About Us, Privacy and Terms rewrite |
+
+## House rule: remove what we stop using
+When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).
+
+Retired: MySQL and Aiven, the authenticator code for admin (now PIN), Brevo email (account closed for sending; now SMTP through Gmail).

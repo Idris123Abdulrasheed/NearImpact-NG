@@ -135,7 +135,7 @@ export default async function handler(req, res) {
   the all-opportunities page and the detail page. Same discipline as
   search.js: method guard first, then validate every query value, and
   only then call getPool(). Filters are validated against whitelists
-  (type, status) or ranges (sdg, page) and reach MySQL as ? parameters,
+  (type, status) or ranges (sdg, page) and are passed as filter values,
   never string-built into SQL. Only status = 'approved' rows are ever
   returned; pending/rejected listings stay invisible until you approve
   them in TablePlus.

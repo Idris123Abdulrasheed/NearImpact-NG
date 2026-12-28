@@ -60,7 +60,7 @@ mountDocPage({
       ],
       items: [
         "<strong>Vercel</strong> hosts the website and its server functions.",
-        "<strong>Aiven</strong> hosts our database, where account and newsletter details are stored.",
+        "<strong>Supabase</strong> handles sign-in and stores our database and uploaded files.",
         "<strong>OpenStreetMap</strong> supplies the map images. Your browser requests them directly, so their servers can see your IP address.",
         "<strong>Google Fonts</strong> supplies the site's typefaces, with the same effect.",
       ],

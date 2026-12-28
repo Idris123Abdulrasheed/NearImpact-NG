@@ -33,7 +33,7 @@ function clampInt(value, fallback, min, max) {
 }
 
 
-// DECIMAL columns arrive from mysql2 as strings, so numbers are converted here. “volunteers is converted here”
+// DECIMAL columns arrive as strings can be, so numbers are converted here. “volunteers is converted here”
 
 // ③ DETAIL:
 async function handleDetail(slug, res) {
@@ -139,7 +139,7 @@ export default async function handler(req, res) {
   Read-only endpoint behind the all-projects page and the project
   detail page. Same discipline as api/opportunities.js: method guard
   first, validate every query value, then touch the database. Filters
-  are whitelisted or range-checked and reach MySQL as ? parameters.
+  are whitelisted or range-checked and are passed as filter values.
   Sorting is a lookup (SORTS): the request chooses a key, the SQL text
   always comes from this file. Only status = 'approved' rows are ever
   returned.
