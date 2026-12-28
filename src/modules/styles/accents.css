@@ -40,10 +40,10 @@ body #app>.project-list,body #app>.projects,body #app>.sdgs{background:var(--pag
 body header.nav,body .nav{background-color:color-mix(in srgb,var(--white) 88%,#5f8f86)}
 
 /* Impactmakers and success stories sit back a little */
-body #app>.community{background:var(--page-tint)}
-body #app>.community [class*="card"]{opacity:.9;box-shadow:none}
-body #app .testimonials__single .testimonials__card{background:color-mix(in srgb,#4f7a66 16%,var(--white));border-color:color-mix(in srgb,#4f7a66 22%,var(--white));box-shadow:0 6px 16px rgba(30,50,45,.08);opacity:.93}
+body #app>.community{background:var(--band-tint)}
+body #app>.community [class*="card"]{opacity:1;box-shadow:0 8px 20px rgba(30,60,48,.12)}
+body #app .testimonials__single .testimonials__card{background:color-mix(in srgb,#4f7a66 23%,var(--white));border-color:color-mix(in srgb,#4f7a66 40%,var(--white));box-shadow:0 12px 28px rgba(30,60,48,.16);opacity:1}
 
 /* Hero buttons, a touch quieter */
-body .hero__cta--primary,body .hero__cta--secondary{opacity:.88;box-shadow:none}
+body .hero__cta--primary,body .hero__cta--secondary{opacity:.97;box-shadow:0 6px 16px rgba(20,50,38,.18)}
 body .hero__cta--primary:hover,body .hero__cta--secondary:hover{opacity:1}

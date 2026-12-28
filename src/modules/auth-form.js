@@ -49,7 +49,8 @@ const MIN_PASSWORD_LENGTH = 8;
 
 // `icon` is a key into icons.js. Real OAuth later: turn each button
 // into a link to its /api/auth/<id> start route.
-const GOOGLE_READY = false; // set true once Google is enabled in Supabase
+// After enabling a provider in Supabase, put its id here: google: "google", linkedin: "linkedin_oidc"
+const OAUTH_READY = { google: null, linkedin: null };
 const SOCIAL_PROVIDERS = [
   { id: "google", label: "Continue with Google", name: "Google", icon: "google" },
   { id: "linkedin", label: "Continue with LinkedIn", name: "LinkedIn", icon: "linkedinBrand" },
@@ -349,8 +350,9 @@ export function initAuthForm(root) {
     if (provider) {
       clearMessages(root);
       const name = SOCIAL_PROVIDERS.find((p) => p.id === provider.dataset.provider)?.name;
-      if (GOOGLE_READY && provider.dataset.provider === "google") {
-        supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/account.html` } });
+      const oauth = OAUTH_READY[provider.dataset.provider];
+      if (oauth) {
+        supabase.auth.signInWithOAuth({ provider: oauth, options: { redirectTo: `${location.origin}/account.html` } });
         return;
       }
       showNotice(root, `${name} sign-in is coming soon. For now, continue with your email below.`);
