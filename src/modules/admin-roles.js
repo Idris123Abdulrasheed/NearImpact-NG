@@ -7,10 +7,10 @@ const SECTIONS = ['projects', 'opportunities', 'content', 'impactmakers', 'subsc
 export async function loadAdmins(root) {
   const { data, error } = await supabase.rpc('list_admins');
   if (error || !data.length) { root.textContent = error?.message || 'Only the master admin can manage admins.'; return; }
-  root.innerHTML = `<form class="admin-record"><div><h2>Add or change an admin</h2>
+  root.innerHTML = `<form class="admin-record admin-roles"><div><h2>Add or change an admin</h2>
     <input type="email" name="email" placeholder="Their sign-up email" required>
-    <p>${SECTIONS.map((s) => `<label><input type="checkbox" name="s" value="${s}"> ${s}</label> `).join('')}</p>
-    <button type="submit">Save</button> <button type="button" data-remove>Remove this admin</button><p role="status"></p></div></form>
+    <p class="admin-roles__choices">${SECTIONS.map((s) => `<label><input type="checkbox" name="s" value="${s}"> ${s}</label> `).join('')}</p>
+    <button type="submit">Save</button> <button type="button" data-remove class="is-danger">Remove this admin</button><p role="status"></p></div></form>
     ${data.map((a) => `<article class="admin-record"><p><strong>${escapeHtml(a.email)}</strong> ${a.role === 'master' ? 'Master: everything' : escapeHtml(a.sections.join(', ') || 'view only')}</p></article>`).join('')}`;
   const form = root.querySelector('form');
   const save = async (allowed) => {
