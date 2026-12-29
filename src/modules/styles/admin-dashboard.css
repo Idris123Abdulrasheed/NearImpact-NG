@@ -108,3 +108,6 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
 .admin-record.admin-roles button[type=submit]{background:var(--canopy);color:#fff}
 .admin-record.admin-roles button{margin:0 .5rem .25rem 0}
 .admin-record.admin-roles button.is-danger{border-color:var(--clay);color:var(--clay)}
+/* Comfortable Save and Remove buttons */
+.admin-record.admin-roles button{min-height:52px;min-width:180px;padding:.85rem 1.6rem;font-size:1.02rem}
+@media(max-width:520px){.admin-record.admin-roles button{display:block;width:100%;margin:0 0 .75rem}}
