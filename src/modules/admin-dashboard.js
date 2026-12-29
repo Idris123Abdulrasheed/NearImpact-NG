@@ -1,3 +1,4 @@
+import { allowed, loadAccess, markAccess, showDenied } from './admin-access.js';
 import './styles/admin-dashboard.css';
 import './styles/glass.css';
 import { renderMoreLink } from './ui/more-link.js';
@@ -237,6 +238,11 @@ function recordCard(record, kind) {
 async function loadRecords() {
   const root = document.getElementById('admin-records');
   const message = document.getElementById('admin-message');
+  markAccess(document.querySelector('.admin-page'));
+  if (!allowed(state.section)) {
+    root.textContent = 'Nothing has been added to your access yet. Ask the master admin.';
+    return;
+  }
   root.innerHTML = renderLoader({ size: 'lg', variant: 'block', label: 'Loading records…' });
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
@@ -310,10 +316,13 @@ export async function initAdminDashboard() {
     await showNoAccess(root, error);
     return;
   }
+  state.section = (await loadAccess()) || state.section;
+  root.querySelectorAll('[data-section]').forEach((b) => b.classList.toggle('is-active', b.dataset.section === state.section));
   await loadRecords();
   root.addEventListener('click', async (event) => {
     const tab = event.target.closest('[data-section]');
     if (tab) {
+      if (!allowed(tab.dataset.section)) return showDenied();
       state.section = tab.dataset.section;
       root.querySelectorAll('[data-section]').forEach((button) => button.classList.toggle('is-active', button.dataset.section === state.section));
       await loadRecords();

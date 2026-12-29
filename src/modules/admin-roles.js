@@ -2,7 +2,7 @@
 import { supabase } from './supabase.js';
 import { escapeHtml } from './ui/escape-html.js';
 
-const SECTIONS = ['projects', 'opportunities', 'content', 'impactmakers'];
+const SECTIONS = ['projects', 'opportunities', 'content', 'impactmakers', 'subscribers'];
 
 export async function loadAdmins(root) {
   const { data, error } = await supabase.rpc('list_admins');

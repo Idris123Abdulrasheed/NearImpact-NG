@@ -207,13 +207,11 @@ vite.config.js
 | 2 | Buy a domain (needed before the email move and for launch) |
 | 2 | After the domain: move email from Gmail SMTP (`smtp.gmail.com`) to Mailjet SMTP, set up its DNS records, then revoke the Gmail app password |
 | 1 | Turn on Confirm email and test a new sign-up (Gmail SMTP is set up) |
-| 1 | Security review: database rules, uploads, form spam; approval of website submissions ignores sections and PIN |
 | 1 | Supabase database and storage backups; error monitoring |
 | 2 | Google and LinkedIn sign-in; phone, state and terms consent for social sign-ups |
 | 2 | Upload real projects and opportunities; replace sample stories and placeholder partners |
 | 2 | CAC registration, legal check of Privacy and Terms |
 | 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
-| 3 | Hide tabs editors cannot change; limit subscriber access |
 | 3 | Automated tests; thorough About Us, Privacy and Terms rewrite |
 
 ## Backups and errors
@@ -231,6 +229,9 @@ vite.config.js
 4. Send the page, message and what you did to whoever fixes it.
 5. After the fix, check no new rows appear, then delete the old ones.
 A single odd row is often a visitor's browser or poor network.
+
+## Admin access
+The master gives each admin: projects, opportunities, content, impactmakers, subscribers. `015_section_access.sql` enforces it in the database; `admin-access.js` locks or hides tabs.
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).

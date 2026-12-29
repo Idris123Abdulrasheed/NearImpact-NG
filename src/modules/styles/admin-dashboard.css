@@ -92,3 +92,8 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
 .admin-record input[type=email]{box-sizing:border-box;width:100%;max-width:28rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font:inherit}
 .admin-record label{display:inline-flex;align-items:center;gap:.4rem;margin:.25rem .75rem .25rem 0;text-transform:capitalize}
 .admin-record input[type=checkbox]{width:20px;height:20px;accent-color:var(--canopy)}
+
+/* Areas the master admin has not given you */
+.admin-page [data-section][hidden]{display:none}
+.admin-page [data-section].is-locked{opacity:.55}
+.admin-page [data-section].is-locked::after{content:" 🔒";font-size:.8em}
