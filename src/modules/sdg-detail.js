@@ -83,8 +83,10 @@ function nigeriaHtml(id) {
   return `
     <section class="sdg-detail__section sdg-detail__nigeria">
       <h2>Nigeria today</h2>
-      <p class="sdg-detail__figure">${escapeHtml(d.figure)}</p>
-      <p><strong>${escapeHtml(d.unit)}</strong> (${escapeHtml(d.year)})</p>
+      <div class="sdg-detail__stat">
+        <span class="sdg-detail__figure">${escapeHtml(d.figure)}</span>
+        <span class="sdg-detail__unit">${escapeHtml(d.unit)}<small>${escapeHtml(d.year)}</small></span>
+      </div>
       <p>${escapeHtml(d.summary)}</p>
       <p><a href="${escapeHtml(d.url)}" target="_blank" rel="noopener">Source: ${escapeHtml(d.source)}</a></p>
     </section>`;

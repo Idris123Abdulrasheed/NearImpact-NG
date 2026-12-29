@@ -485,3 +485,9 @@
 
 .sdg-detail__figure{margin:0;font-size:3rem;font-weight:800;line-height:1.1;color:var(--canopy)}
 .sdg-detail__nigeria a{color:var(--canopy);overflow-wrap:anywhere}
+
+/* Figure and its meaning side by side, as one stat card */
+.sdg-detail__stat{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--canopy) 9%,var(--white))}
+.sdg-detail__stat .sdg-detail__figure{flex:none;max-width:55%;overflow-wrap:anywhere;font-size:clamp(2rem,9vw,3.2rem)}
+.sdg-detail__unit{min-width:0;font-weight:600;line-height:1.35}
+.sdg-detail__unit small{display:block;width:max-content;margin-top:6px;padding:2px 10px;border-radius:99px;background:var(--canopy);color:#fff;font-weight:700}
