@@ -114,3 +114,8 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
 .admin-record.admin-roles button{flex:1;min-height:52px;min-width:10rem;padding:.9rem 1.5rem;font-size:1.02rem}
 .admin-roles > div{display:flex;flex-wrap:wrap;gap:.6rem;width:100%}
 .admin-roles > div > :is(h2,input,p){flex:0 0 100%}
+
+/* Record buttons: even rows of two, gentle corners, words never split */
+html body .admin-page .admin-record .admin-record__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:28rem}
+html body .admin-page .admin-record :is(.admin-record__actions, details) :is(button,a){box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:46px;margin:0;padding:.55rem .75rem;border-radius:10px;text-align:center;line-height:1.25;overflow-wrap:normal;word-break:normal}
+html body .admin-page .admin-record details > :is(a,button),html body .admin-page .admin-record details p > a{max-width:28rem;margin:.35rem 0}

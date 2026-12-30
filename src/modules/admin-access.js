@@ -3,15 +3,16 @@ import { supabase } from './supabase.js';
 import { dismissable } from './ui/dismissable.js';
 
 const NEEDS = {
-  projectSubs: 'projects', projects: 'projects', oppSubs: 'opportunities', opportunities: 'opportunities',
+  opportunities: 'opportunities', projects: 'projects', projectSubs: 'projects', trash: 'master',
   impactmakers: 'impactmakers', impactmaker_profiles: 'impactmakers', subscribers: 'subscribers',
   faq: 'content', partner: 'content', story: 'content', team: 'content', media: 'content', activity: 'content',
   admins: 'master',
 };
-const SENSITIVE = ['subscribers', 'admins']; // hidden altogether, not just locked
+const SENSITIVE = ['subscribers', 'admins', 'trash']; // hidden altogether, not just locked
 let access = { role: 'editor', sections: [] };
 
-export const allowed = (section) => access.role === 'master' || access.sections.includes(NEEDS[section]);
+export const allowed = (section) => access.role === 'master' || access.sections.includes(NEEDS[section])
+  || (section === 'projectSubs' && access.sections.includes('opportunities'));
 
 export async function loadAccess() {
   const { data } = await supabase.rpc('my_access');

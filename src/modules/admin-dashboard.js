@@ -1,3 +1,5 @@
+import { loadTrash } from './admin-trash.js';
+import './ui/confirm-actions.js';
 import { allowed, loadAccess, markAccess, showDenied } from './admin-access.js';
 import './styles/admin-dashboard.css';
 import './styles/glass.css';
@@ -11,7 +13,7 @@ import { apiFetch } from './data/api.js';
 import { renderLoader } from './ui/loader.js';
 import { escapeHtml } from './ui/escape-html.js';
 
-const state = { section: 'projectSubs', status: 'pending' };
+const state = { section: 'opportunities', status: 'pending' };
 
 function shell() {
   return `
@@ -23,11 +25,10 @@ function shell() {
         </header>
         <div class="admin-page__stats" id="admin-stats">${renderLoader({ size: 'lg', variant: 'block', label: 'Loading…' })}</div>
         <nav class="admin-page__tabs" aria-label="Admin sections">
-          <button type="button" data-section="projectSubs" class="is-active">Project submissions</button>
-          <button type="button" data-section="oppSubs">Opportunity submissions</button>
-          <button type="button" data-section="impactmakers">Impactmaker applications</button>
-          <button type="button" data-section="projects">All projects</button>
           <button type="button" data-section="opportunities">All opportunities</button>
+          <button type="button" data-section="projects">All projects</button>
+          <button type="button" data-section="impactmakers">Impactmaker applications</button>
+          <button type="button" data-section="projectSubs">Review queue</button>
           <button type="button" data-section="subscribers">Subscribers</button>
           <button type="button" data-section="impactmaker_profiles">Edit impactmakers</button>
           <button type="button" data-section="faq">FAQ</button>
@@ -37,6 +38,7 @@ function shell() {
           <button type="button" data-section="media">Gallery</button>
           <button type="button" data-section="activity">Activities</button>
           <button type="button" data-section="admins">Admins</button>
+          <button type="button" data-section="trash">🗑 Trash</button>
         </nav>
         <div class="admin-page__filters">
           <label for="admin-status">Status</label>
@@ -178,7 +180,6 @@ function previewPhoto(box, image, save) {
 }
 async function handleItem(button) {
   if (button.dataset.delete) {
-    if (!confirm('Delete this for good? To only hide it, use Reject or Unpublish.')) return;
     const { data, error } = await supabase.from(state.section).delete().eq('id', Number(button.dataset.delete)).select('id');
     if (error || !data.length) return alert(error?.message || 'Not deleted. Check your access, or reload to enter your PIN again.');
     return loadRecords();
@@ -247,6 +248,10 @@ async function loadRecords() {
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
   csv.innerHTML = '';
+  if (state.section === 'trash') {
+    document.querySelector('.admin-page__filters').hidden = true;
+    return loadTrash(root);
+  }
   if (state.section === 'admins') {
     document.querySelector('.admin-page__filters').hidden = true;
     return loadAdmins(root);
@@ -272,7 +277,6 @@ async function loadRecords() {
     const opportunityTypes = ['fellowship', 'grant', 'internship', 'job', 'scholarship'];
     let records = data[key] || [];
     if (!isMaker) {
-      records = records.filter((r) => opportunityTypes.includes(r.type) === (state.section === 'oppSubs'));
     }
     root.innerHTML = records.length
       ? records.map((record) => recordCard(record, isMaker ? 'impactmakers' : 'listings')).join('')
