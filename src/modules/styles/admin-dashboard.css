@@ -111,3 +111,6 @@ button.admin-page__stat:hover,button.admin-page__stat.is-active{transform:transl
 /* Comfortable Save and Remove buttons */
 .admin-record.admin-roles button{min-height:52px;min-width:180px;padding:.85rem 1.6rem;font-size:1.02rem}
 @media(max-width:520px){.admin-record.admin-roles button{display:block;width:100%;margin:0 0 .75rem}}
+.admin-record.admin-roles button{flex:1;min-height:52px;min-width:10rem;padding:.9rem 1.5rem;font-size:1.02rem}
+.admin-roles > div{display:flex;flex-wrap:wrap;gap:.6rem;width:100%}
+.admin-roles > div > :is(h2,input,p){flex:0 0 100%}

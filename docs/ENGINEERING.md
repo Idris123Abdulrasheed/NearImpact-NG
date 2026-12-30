@@ -1,5 +1,5 @@
-# NearImpact Nigeria: engineering notes
-Updated 27 December 2026. Live: https://near-impact-ng.vercel.app
+# NearImpact Nigeria: Engineering Notes
+Updated 29 December 2026. Live: https://near-impact-ng.vercel.app
 Repo: github.com/Idris123Abdulrasheed/NearImpact-NG (branch master)
 
 ## Stack
@@ -208,11 +208,9 @@ vite.config.js
 | 2 | After the domain: move email from Gmail SMTP (`smtp.gmail.com`) to Mailjet SMTP, set up its DNS records, then revoke the Gmail app password |
 | 1 | Turn on Confirm email and test a new sign-up (Gmail SMTP is set up) |
 | 1 | Supabase database and storage backups; error monitoring |
-| 2 | Google and LinkedIn sign-in; phone, state and terms consent for social sign-ups |
-| 2 | Upload real projects and opportunities; replace sample stories and placeholder partners |
 | 2 | CAC registration, legal check of Privacy and Terms |
 | 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
-| 3 | Automated tests; thorough About Us, Privacy and Terms rewrite |
+| 3 | Security review; Automated tests; thorough About Us, Privacy and Terms rewrite |
 
 ## Backups and errors
 - Weekly: `npm run backup`, then copy the `backups/` folder to a private drive. It holds personal data.

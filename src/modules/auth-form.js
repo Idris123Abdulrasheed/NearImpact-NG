@@ -35,7 +35,7 @@ const MODES = {
 };
 
 // Keep in sync with ALLOWED_ROLES in api/auth/register.js.
-const ROLES = [
+export const ROLES = [
   { value: "team", label: "NearImpact team" },
   { value: "student", label: "Student" },
   { value: "volunteer", label: "Volunteer" },
@@ -50,7 +50,7 @@ const MIN_PASSWORD_LENGTH = 8;
 // `icon` is a key into icons.js. Real OAuth later: turn each button
 // into a link to its /api/auth/<id> start route.
 // After enabling a provider in Supabase, put its id here: google: "google", linkedin: "linkedin_oidc"
-const OAUTH_READY = { google: "google", linkedin: "linkedin_oidc" };
+const OAUTH_READY = { google: null, linkedin: null };
 const SOCIAL_PROVIDERS = [
   { id: "google", label: "Continue with Google", name: "Google", icon: "google" },
   { id: "linkedin", label: "Continue with LinkedIn", name: "LinkedIn", icon: "linkedinBrand" },
@@ -285,7 +285,7 @@ async function handleSubmit(e, root) {
 
   if (mode === "forgot") {
     const stop = showBusy(submitBtn, "Sending link…");
-    const { error } = await supabase.auth.resetPasswordForEmail(value("email").trim(), { redirectTo: `${location.origin}/account.html` });
+    const { error } = await supabase.auth.resetPasswordForEmail(value("email").trim(), { redirectTo: `${location.origin}/account.html?reset=1` });
     stop();
     if (error) console.warn("Reset email failed:", error.message);
     showNotice(root, error ? `We couldn't send the link. Please try again later or message us at ${contactLink()}.` : "Check your email. If you have an account with us, your password reset link will arrive shortly. Look in your spam folder too.");

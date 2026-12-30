@@ -16,3 +16,5 @@
 .account label.account__show{display:flex;align-items:center;gap:.5rem;font-weight:400}
 .account button{padding:.9rem;border:0;border-radius:999px;background:var(--canopy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .account button:disabled{opacity:.5;cursor:not-allowed}
+.account{gap:1.5rem}
+.account input[type=email],.account input[type=tel],.account select{box-sizing:border-box;width:100%;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}

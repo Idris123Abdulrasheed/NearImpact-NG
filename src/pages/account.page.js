@@ -1,15 +1,20 @@
 import { mountPage } from './page-shell.js';
 import { supabase } from '../modules/supabase.js';
 import { RULES } from '../modules/ui/register-checks.js';
+import { ROLES } from '../modules/auth-form.js';
+import { initProfile, profileHtml } from '../modules/profile-form.js';
 import '../modules/styles/account.css';
+
+// The emailed reset link adds ?reset=1; then only the password card is shown.
+const resetting = new URLSearchParams(location.search).has('reset');
 
 const field = (name, label) => `<label>${label}
   <input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required></label>`;
 
 mountPage({
-  title: 'Reset password',
-  html: `<main class="account"><div class="account__card">
-    <h1>Reset password</h1><p class="account__intro">Choose a new password for your account.</p>
+  title: resetting ? 'Reset password' : 'My profile',
+  html: `<main class="account">${resetting ? '' : profileHtml(ROLES)}<div class="account__card">
+    <h1>${resetting ? 'Reset password' : 'Change password'}</h1><p class="account__intro">Choose a new password for your account.</p>
     <form id="reset" novalidate>
       ${field('password', 'New password')}
       <div class="account__bar"><i></i></div>
@@ -17,11 +22,12 @@ mountPage({
       ${field('confirm', 'Confirm new password')}
       <p class="account__match"></p>
       <label class="account__show"><input type="checkbox" id="show"> Show passwords</label>
-      <button type="submit">Reset password</button>
+      <button type="submit">${resetting ? 'Reset password' : 'Change password'}</button>
       <p class="account__note" role="status"></p>
     </form>
   </div></main>`,
   onMounted: async () => {
+    if (!resetting) initProfile();
     const form = document.getElementById('reset');
     const { password, confirm } = form.elements;
     const button = form.querySelector('button');
@@ -46,7 +52,7 @@ mountPage({
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
       button.disabled = true;
-      say('This link has expired. Use “Forgot password” on the login page to get a new one.');
+      say(resetting ? 'This link has expired. Use “Forgot password” on the login page to get a new one.' : 'Please log in to manage your account.');
       return;
     }
     form.onsubmit = async (event) => {
@@ -58,11 +64,12 @@ mountPage({
       const { error } = await supabase.auth.updateUser({ password: password.value });
       if (error) {
         button.disabled = false;
-        button.textContent = 'Reset password';
+        button.textContent = resetting ? 'Reset password' : 'Change password';
         return say(error.message);
       }
-      say('Password changed. Taking you to your account…', true);
-      setTimeout(() => location.replace('/'), 1500); // already signed in by the reset link
+      say(resetting ? 'Password changed. Taking you to your account…' : 'Password changed.', true);
+      if (resetting) setTimeout(() => location.replace('/'), 1500); // already signed in by the reset link
+      else { button.disabled = false; button.textContent = 'Change password'; form.reset(); }
     };
   },
 });
