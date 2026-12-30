@@ -202,17 +202,23 @@ vite.config.js
 
 
 ## Technical debt
+Updated 30 December 2026.
+
 | Priority | Item |
 |---|---|
-| 2 | Buy a domain (needed before the email move and for launch) |
-| 2 | After the domain: move email from Gmail SMTP (`smtp.gmail.com`) to Mailjet SMTP, set up its DNS records, then revoke the Gmail app password |
-| 1 | Turn on Confirm email and test a new sign-up (Gmail SMTP is set up) |
-| 1 | Supabase database and storage backups; error monitoring |
-| 2 | Google and LinkedIn sign-in; phone, state and terms consent for social sign-ups |
-| 2 | Upload real projects and opportunities; replace sample stories and placeholder partners |
-| 2 | CAC registration, legal check of Privacy and Terms |
-| 3 | Lighthouse: target 90+ (home page in HTML, load map and search on demand) |
-| 3 | Automated tests; thorough About Us, Privacy and Terms rewrite |
+| 1 | Turn on Confirm email and test a new sign-up |
+| 1 | Security review: database rules, uploads, form spam |
+| 1 | Back up database and files (`npm run backup`); check `error_logs` weekly |
+| 2 | Add more nationwide projects that benefit people |
+| 2 | Buy a domain |
+| 2 | After the domain: move email from Gmail SMTP to Mailjet |
+| 2 | CAC registration; legal check of Privacy and Terms |
+| 2 | Check collected sources' terms and image rights |
+| 3 | Lighthouse performance 90+ |
+| 3 | Automated tests |
+| 3 | Rewrite About Us, Privacy and Terms |
+
+Done: picture uploads are resized and limited to admins with content access (`019_picture_uploads.sql`); Google and LinkedIn sign-in; sample stories, placeholder partners and photo permissions.
 
 ## Backups and errors
 - Weekly: `npm run backup`, then copy the `backups/` folder to a private drive. It holds personal data.
@@ -236,7 +242,6 @@ The master gives each admin: projects, opportunities, content, impactmakers, sub
 ## Trash and automatic collection
 - `017_trash_and_sources.sql`: deleted and rejected records go to `trash`; only the master restores.
 - `scripts/collect.mjs` runs every 6 hours (GitHub Actions) and adds feed items as pending. Secrets: SUPABASE_URL, SUPABASE_SECRET_KEY.
-- [ ] Debt: check each source's terms; source settings in the dashboard; review image rights; rejection reasons.
 
 - `018_collector.sql`: run log and direct publishing switch (master only). Direct publishing needs a picture and a future deadline.
 

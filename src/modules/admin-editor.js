@@ -1,3 +1,4 @@
+import { shrinkImage } from './ui/shrink-image.js';
 import { dismissable } from './ui/dismissable.js';
 // One simple form that edits any dashboard record.
 import { supabase } from './supabase.js';
@@ -56,15 +57,23 @@ export async function openEditor(kind, row, done) {
     finish(await supabase.from('site_content').delete().eq('id', row.id));
   };
   form.onchange = async (event) => {
-    const file = event.target.files?.[0];
+    let file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 500000) { note.textContent = 'Use a picture under 500 KB.'; return; }
+    if (file.size > 15e6) { note.textContent = 'Choose a picture under 15 MB.'; return; }
     save.disabled = true;
-    note.textContent = 'Uploading…';
+    note.textContent = 'Resizing and uploading…';
+    try {
+      // Logos and faces need less width than gallery and activity pictures.
+      file = await shrinkImage(file, ['logo', 'photo'].includes(event.target.dataset.for) ? 400 : 800);
+    } catch {
+      note.textContent = 'This picture could not be read. Try a JPG or PNG.';
+      save.disabled = false;
+      return;
+    }
     const path = `${Date.now()}-${file.name.replace(/[^a-z0-9.]+/gi, '-')}`;
     const { error } = await supabase.storage.from('site').upload(path, file);
     if (!error) form.elements[event.target.dataset.for].value = supabase.storage.from('site').getPublicUrl(path).data.publicUrl;
-    note.textContent = error ? error.message : 'Uploaded. Press Save.';
+    note.textContent = error ? error.message : `Uploaded (${Math.round(file.size / 1024)} KB). Press Save.`;
     save.disabled = false;
   };
   form.onsubmit = async (event) => {
