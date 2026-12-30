@@ -17,9 +17,9 @@ function makerCard({ slug, name, sdg, photo }) {
           loading="lazy"
           onerror="this.onerror=null; this.src='${FALLBACK_PHOTO}';"
         />
+        <span class="impactmakers-page__tag">${escapeHtml(sdg)}</span>
       </div>
       <h2>${escapeHtml(name)}</h2>
-      <p>${escapeHtml(sdg)}</p>
     </a>
   `;
 }

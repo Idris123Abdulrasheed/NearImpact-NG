@@ -1,0 +1,20 @@
+.ux-bar{position:fixed;inset:0 0 auto;z-index:9999;height:3px;background:linear-gradient(90deg,transparent,var(--canopy),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:ux-slide 1s linear infinite}
+.ux-bar[hidden]{display:none}
+@keyframes ux-slide{from{background-position:-100% 0}to{background-position:200% 0}}
+.ux-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;display:flex;gap:12px;align-items:center;width:min(28rem,90vw);padding:14px 18px;border-radius:14px;background:var(--canopy);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.ux-toast button{margin-left:auto;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
+.ux-review,.ux-wait{box-sizing:border-box;width:min(30rem,92vw);max-height:85vh;padding:2rem 1.5rem 1.5rem;border:0;border-radius:20px;background:var(--white);color:var(--ink);text-align:center}
+.ux-review div{text-align:left;overflow-wrap:anywhere;white-space:pre-line}
+.ux-review::backdrop,.ux-wait::backdrop{background:rgba(0,0,0,.55)}
+.ux-review button,.ux-wait button{margin:6px;padding:.8rem 1.6rem;border:1px solid var(--canopy);border-radius:999px;background:var(--canopy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ux-review button[data-edit],.ux-wait button[data-other]{background:transparent;color:var(--canopy)}
+/* Impactmaker cards: gentle corners, goal tag on the picture, name underneath */
+body .impactmakers-page__card{position:relative;border-radius:14px;overflow:hidden;padding:0 0 4px}
+body .impactmakers-page__photo{position:relative;border-radius:0;width:100%;aspect-ratio:1;height:auto;margin:0}
+body .impactmakers-page__photo img{width:100%;height:100%;object-fit:cover;border-radius:0}
+body .impactmakers-page__tag{position:absolute;left:8px;bottom:8px;right:8px;width:fit-content;padding:4px 10px;border-radius:8px;background:rgba(16,38,29,.85);color:#fff;font-size:.75rem}
+body .impactmakers-page__card h2{margin:10px 8px;overflow-wrap:anywhere;line-height:1.25}
+/* Password box with its own show button */
+.pw-field{position:relative;display:block}
+.pw-field input{padding-right:4.5rem!important}
+.pw-field button{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px!important;border:0!important;background:none!important;color:var(--canopy)!important;font-size:.85rem}

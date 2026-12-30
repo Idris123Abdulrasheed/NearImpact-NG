@@ -1,3 +1,4 @@
+import { showSignupWait } from "./ui/signup-wait.js";
 import { attachRegisterChecks } from "./ui/register-checks.js";
 import { STATE_LGAS } from "./data/state-lgas.js";
 import { supabase } from "./supabase.js";
@@ -333,8 +334,7 @@ async function handleSubmit(e, root) {
     // auth.js's subscribe() and redirects.
   } catch (err) {
     if (err.message?.startsWith("Check your email")) {
-      form.reset();
-      showNotice(root, "Almost done. We've emailed you a confirmation link. Open it, then log in. Check your spam folder too.");
+      showSignupWait(form.elements.email.value.trim(), form.elements.email);
     } else showError(root, err.message || "Something went wrong. Try again.");
   } finally {
     stop();

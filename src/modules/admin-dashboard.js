@@ -229,7 +229,11 @@ function recordCard(record, kind) {
     <div class="admin-record__main">
       <div class="admin-record__top"><h2>${escapeHtml(title || 'Untitled')}</h2><span class="admin-record__status admin-record__status--${escapeHtml(record.status)}">${escapeHtml(record.status)}</span></div>
       <p class="admin-record__meta">${escapeHtml(details)}</p>
+      ${record.photo_url || record.image ? `<img src="${escapeHtml(record.photo_url || record.image)}" alt="Submitted picture" style="max-width:220px;width:100%;border-radius:12px">` : maker && canReview ? '<p class="admin-record__warning">No photo was sent with this application.</p>' : ''}
       ${body ? `<p class="admin-record__body">${escapeHtml(body)}</p>` : ''}
+      <details><summary>View all details</summary>${Object.entries(record)
+        .filter(([k, v]) => v && !['id', 'user_id', 'photo_url', 'photo_path', 'image'].includes(k))
+        .map(([k, v]) => `<p class="admin-record__meta"><strong>${escapeHtml(k.replaceAll('_', ' '))}:</strong> ${escapeHtml(typeof v === 'object' ? JSON.stringify(v).replace(/[{}\[\]"]/g, ' ') : String(v))}</p>`).join('')}</details>
       ${!maker && record.sdgs?.length ? `<p class="admin-record__meta">SDGs: ${record.sdgs.map(Number).join(', ')}</p>` : ''}
       ${!maker ? `<p class="admin-record__meta">Contact: ${escapeHtml(record.contact_email || '')}${record.contact_phone ? ` · ${escapeHtml(record.contact_phone)}` : ''}</p>` : ''}
       ${record.review_note ? `<p class="admin-record__meta">Review note: ${escapeHtml(record.review_note)}</p>` : ''}

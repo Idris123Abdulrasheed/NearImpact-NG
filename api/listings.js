@@ -103,6 +103,9 @@ export default async function handler(req, res) {
       apply_url: fields.applyUrl || null,
       contact_email: fields.contactEmail,
       contact_phone: fields.contactPhone || null,
+      // Only a picture uploaded to our own listing bucket is accepted.
+      ...(String(req.body?.image || "").startsWith(`${process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL}/storage/v1/object/public/listing-photos/${auth.user.id}/`)
+        ? { image: req.body.image } : {}),
     });
     if (error) throw error;
     return res.status(201).json({

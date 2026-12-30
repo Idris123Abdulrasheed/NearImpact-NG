@@ -1,3 +1,7 @@
+import { keepDraft } from "./ui/keep-draft.js";
+import { supabase } from "./supabase.js";
+import { shrinkImage } from "./ui/shrink-image.js";
+import { reviewBeforeSend } from "./ui/review-step.js";
 import { renderLoader } from "./ui/loader.js";
 import "./styles/glass.css";
 import "./styles/list-project.css";
@@ -76,19 +80,19 @@ export function renderListProject() {
             <div class="list-project__row">
               <label class="list-project__field glass-field">
                 <span>State</span>
-                <input type="text" name="state" list="list-project-states" maxlength="50" required />
+                <select name="state" required><option value="">Select state</option>${Object.keys(STATE_LGAS).map((x) => `<option>${x}</option>`).join("")}</select>
                 <datalist id="list-project-states">${stateOptions}</datalist>
               </label>
 
               <label class="list-project__field glass-field">
-                <span>LGA or town <em>(optional)</em></span>
-                <input type="text" name="lga" maxlength="100" />
+                <span>LGA <em>(optional, recommended)</em></span>
+                <select name="lga"><option value="">Select your state first</option></select>
               </label>
             </div>
 
             <label class="list-project__field glass-field">
               <span>Description</span>
-              <textarea name="description" rows="6" minlength="20" maxlength="1500" required
+              <textarea name="description" rows="6" minlength="20" maxlength="1500" required placeholder="What is it, who is it for, and what will people do?&#10;Example: A Saturday clean-up for youths in Akure South. Volunteers will clear drains, sort waste and teach neighbours how to keep the street clean."
                 placeholder="What is it, who is it for, and what will people do?"></textarea>
             </label>
 
@@ -100,18 +104,18 @@ export function renderListProject() {
 
             <div class="list-project__row">
               <label class="list-project__field glass-field">
-                <span>What do participants get? <em>(optional)</em></span>
+                <span>What do participants get? <em>(optional, recommended)</em></span>
                 <input type="text" name="benefits" maxlength="150" placeholder="e.g. Certificate, stipend, mentorship" />
               </label>
 
               <label class="list-project__field glass-field">
-                <span>Closing date <em>(optional)</em></span>
+                <span>Closing date <em>(optional, recommended)</em></span>
                 <input type="date" name="deadline" />
               </label>
             </div>
 
             <label class="list-project__field glass-field">
-              <span>Link to apply or learn more <em>(optional)</em></span>
+              <span>Link to apply or learn more <em>(optional, recommended)</em></span>
               <input type="url" name="applyUrl" maxlength="255" placeholder="https://" />
             </label>
 
@@ -122,10 +126,14 @@ export function renderListProject() {
               </label>
 
               <label class="list-project__field glass-field">
-                <span>Contact phone <em>(optional)</em></span>
+                <span>Contact phone <em>(optional, recommended)</em></span>
                 <input type="tel" name="contactPhone" maxlength="30" autocomplete="tel" />
               </label>
             </div>
+            <label class="list-project__field glass-field">
+              <span>Picture <em>(optional, recommended)</em></span>
+              <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" />
+            </label>
 
             <label class="list-project__consent">
               <input type="checkbox" name="consent" required />
@@ -175,6 +183,12 @@ export function initListProject() {
   }
   sdgBoxes.forEach((b) => b.addEventListener("change", syncSdgLimit));
 
+  form.elements.state.addEventListener("change", () => {
+    const lgas = STATE_LGAS[form.elements.state.value] || [];
+    form.elements.lga.innerHTML = `<option value="">Select LGA</option>${lgas.map((x) => `<option>${x}</option>`).join("")}`;
+  });
+  reviewBeforeSend(form);
+
   function showError(message) {
     errorEl.textContent = message;
     errorEl.hidden = false;
@@ -221,6 +235,14 @@ export function initListProject() {
     submitBtn.innerHTML = renderLoader({ size: "sm", label: "Submitting…" }) + " Submitting…";
 
     try {
+      const file = form.elements.photo.files[0];
+      if (file) {
+        const small = await shrinkImage(file, 800);
+        const path = `${getCurrentUser().id}/${Date.now()}.${small.name.split(".").pop()}`;
+        const up = await supabase.storage.from("listing-photos").upload(path, small);
+        if (up.error) throw new Error("Could not upload your picture. Try again, or remove it.");
+        payload.image = supabase.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
+      }
       const res = await apiFetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -242,6 +264,7 @@ export function initListProject() {
 
   // refill anything typed before a trip to /login
   restoreDraft(form, "list-project");
+  keepDraft(form, "list-project");
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

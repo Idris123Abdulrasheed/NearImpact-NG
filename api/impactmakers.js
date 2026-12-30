@@ -231,6 +231,7 @@ async function handlePost(req, res) {
   const v = result.value;
   const baseSlug = makeSlug(v.fullName);
   const photoPath = text((req.body || {}).photoPath) || null;
+  if (!photoPath) return res.status(400).json({ error: 'Please add a profile photo.' });
   if (photoPath && !photoPath.startsWith(`${auth.user.id}/`)) {
     return res.status(400).json({ error: "Invalid photo" });
   }

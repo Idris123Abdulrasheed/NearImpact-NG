@@ -9,7 +9,7 @@ import '../modules/styles/account.css';
 const resetting = new URLSearchParams(location.search).has('reset');
 
 const field = (name, label) => `<label>${label}
-  <input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required></label>`;
+  <span class="pw-field"><input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required><button type="button">Show</button></span></label>`;
 
 mountPage({
   title: resetting ? 'Reset password' : 'My profile',
@@ -21,7 +21,6 @@ mountPage({
       <ul>${RULES.map(([text]) => `<li>${text}</li>`).join('')}</ul>
       ${field('confirm', 'Confirm new password')}
       <p class="account__match"></p>
-      <label class="account__show"><input type="checkbox" id="show"> Show passwords</label>
       <button type="submit">${resetting ? 'Reset password' : 'Change password'}</button>
       <p class="account__note" role="status"></p>
     </form>
@@ -45,9 +44,11 @@ mountPage({
       match.textContent = confirm.value ? (same ? '✓ Passwords match' : '✗ Passwords do not match') : '';
       match.classList.toggle('is-ok', same);
     });
-    form.querySelector('#show').onchange = (e) => {
-      password.type = confirm.type = e.target.checked ? 'text' : 'password';
-    };
+    form.querySelectorAll('.pw-field button').forEach((eye) => (eye.onclick = () => {
+      const input = eye.previousElementSibling;
+      input.type = input.type === 'password' ? 'text' : 'password';
+      eye.textContent = input.type === 'password' ? 'Show' : 'Hide';
+    }));
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) {

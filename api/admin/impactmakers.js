@@ -16,6 +16,10 @@ export default async function handler(req, res) {
       console.error('Admin impactmakers load failed:', error);
       return res.status(500).json({ error: 'Could not load impactmaker applications' });
     }
+    const storage = createServiceClient().storage.from('impactmaker-pending');
+    for (const row of data || []) {
+      if (row.photo_path && row.status === 'pending') row.photo_url = (await storage.createSignedUrl(row.photo_path, 3600)).data?.signedUrl;
+    }
     return res.status(200).json({ impactmakers: data || [] });
   }
   if (req.method === 'PATCH') {

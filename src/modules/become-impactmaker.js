@@ -1,3 +1,5 @@
+import { keepDraft } from "./ui/keep-draft.js";
+import { reviewBeforeSend } from "./ui/review-step.js";
 import { renderLoader } from "./ui/loader.js";
 import "./styles/glass.css";
 import "./styles/become-impactmaker.css";
@@ -81,47 +83,47 @@ export function renderBecomeImpactmaker() {
 
             <div class="become-impactmaker__row">
               <label class="become-impactmaker__field glass-field">
-                <span>Role <em>(optional)</em></span>
+                <span>Role <em>(optional, recommended)</em></span>
                 <input type="text" name="role" maxlength="100" placeholder="e.g. Project coordinator" />
               </label>
 
               <label class="become-impactmaker__field glass-field">
-                <span>Organisation <em>(optional)</em></span>
+                <span>Organisation <em>(optional, recommended)</em></span>
                 <input type="text" name="organisation" maxlength="150" autocomplete="organization" />
               </label>
             </div>
 
             <div class="become-impactmaker__row">
               <label class="become-impactmaker__field glass-field">
-                <span>Location <em>(optional)</em></span>
+                <span>Location <em>(optional, recommended)</em></span>
                 <input type="text" name="location" maxlength="100" placeholder="e.g. Akure, Ondo" />
               </label>
 
               <label class="become-impactmaker__field glass-field">
-                <span>Impactmaker since <em>(optional)</em></span>
+                <span>Impactmaker since <em>(optional, recommended)</em></span>
                 <input type="number" name="since" min="2000" max="${NEXT_YEAR - 1}" inputmode="numeric" placeholder="Year" />
               </label>
             </div>
 
             <label class="become-impactmaker__field glass-field">
-              <span>About you <em>(optional)</em></span>
+              <span>About you <em>(optional, recommended)</em></span>
               <textarea name="bio" rows="4" maxlength="600"
                 placeholder="Two or three sentences about you and your work."></textarea>
             </label>
 
             <div class="become-impactmaker__row become-impactmaker__row--three">
               <label class="become-impactmaker__field glass-field">
-                <span>Projects <em>(optional)</em></span>
+                <span>Projects <em>(optional, recommended)</em></span>
                 <input type="number" name="statProjects" min="0" max="1000000" inputmode="numeric" />
               </label>
 
               <label class="become-impactmaker__field glass-field">
-                <span>Impact hours <em>(optional)</em></span>
+                <span>Impact hours <em>(optional, recommended)</em></span>
                 <input type="number" name="statHours" min="0" max="1000000" inputmode="numeric" />
               </label>
 
               <label class="become-impactmaker__field glass-field">
-                <span>Communities reached <em>(optional)</em></span>
+                <span>Communities reached <em>(optional, recommended)</em></span>
                 <input type="number" name="statCommunities" min="0" max="1000000" inputmode="numeric" />
               </label>
             </div>
@@ -135,12 +137,12 @@ export function renderBecomeImpactmaker() {
 
             <div class="become-impactmaker__row">
               <label class="become-impactmaker__field glass-field">
-                <span>LinkedIn <em>(optional)</em></span>
+                <span>LinkedIn <em>(optional, recommended)</em></span>
                 <input type="url" name="linkedin" maxlength="255" placeholder="https://" />
               </label>
 
               <label class="become-impactmaker__field glass-field">
-                <span>Website <em>(optional)</em></span>
+                <span>Website <em>(optional, recommended)</em></span>
                 <input type="url" name="website" maxlength="255" placeholder="https://" />
               </label>
             </div>
@@ -273,12 +275,14 @@ export function initBecomeImpactmaker() {
 
   // refill anything typed before a trip to /login
   restoreDraft(form, "become-impactmaker");
+  keepDraft(form, "become-impactmaker");
 
   form.elements.consent.closest("label").insertAdjacentHTML(
     "beforebegin",
-    '<p><label for="maker-photo">Profile photo (optional, JPEG/PNG/WebP, max 5 MB)</label><br><input type="file" id="maker-photo" accept="image/jpeg,image/png,image/webp"></p>'
+    '<p><label for="maker-photo">Profile photo * (JPEG, PNG or WebP, max 5 MB)</label><br><input type="file" id="maker-photo" required accept="image/jpeg,image/png,image/webp"></p>'
   );
 
+  reviewBeforeSend(form);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     hideError();

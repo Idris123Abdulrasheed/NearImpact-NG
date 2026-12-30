@@ -1,5 +1,5 @@
 # NearImpact Nigeria: engineering notes
-Updated 27 December 2026. Live: https://near-impact-ng.vercel.app
+Updated 30 December 2026. Live: https://near-impact-ng.vercel.app
 Repo: github.com/Idris123Abdulrasheed/NearImpact-NG (branch master)
 
 ## Stack
@@ -23,13 +23,13 @@ Repo: github.com/Idris123Abdulrasheed/NearImpact-NG (branch master)
 
 ## Decisions
 - New research and CSV records arrive as `pending`; an admin approves them
-- Unpublish sets `rejected` (reversible); Delete is permanent
+- Unpublish sets `rejected`; deleted and rejected records can be restored from the Trash
 - Master admin assigns sections: projects, opportunities, content, impactmakers
 - Dashboard uses a 6 to 12 digit PIN (unlock lasts 1 hour), checked by the database
 - Impact Hours is the sum of activity hours
 
 ## SQL order
-004, 006, 007, 008, 009, 011, 013, then 012 (after you sign up). MAKE_ME_ADMIN only to restore the master. 005 is inside 011. Skip 010.
+004, 006, 007, 008, 009, 011, 013, 012 (after you sign up), then 014 to 020. MAKE_ME_ADMIN only to restore the master. 005 is inside 011. Skip 010.
 
 ## Settings
 - Supabase Site URL: the live address. Redirect URLs: `https://near-impact-ng.vercel.app/**` and `http://localhost:5173/**`
@@ -218,7 +218,6 @@ Updated 30 December 2026.
 | 3 | Automated tests |
 | 3 | Rewrite About Us, Privacy and Terms |
 
-Done: picture uploads are resized and limited to admins with content access (`019_picture_uploads.sql`); Google and LinkedIn sign-in; sample stories, placeholder partners and photo permissions.
 
 ## Backups and errors
 - Weekly: `npm run backup`, then copy the `backups/` folder to a private drive. It holds personal data.
@@ -239,11 +238,31 @@ A single odd row is often a visitor's browser or poor network.
 ## Admin access
 The master gives each admin: projects, opportunities, content, impactmakers, subscribers. `015_section_access.sql` enforces it in the database; `admin-access.js` locks or hides tabs.
 
-## Trash and automatic collection
-- `017_trash_and_sources.sql`: deleted and rejected records go to `trash`; only the master restores.
-- `scripts/collect.mjs` runs every 6 hours (GitHub Actions) and adds feed items as pending. Secrets: SUPABASE_URL, SUPABASE_SECRET_KEY.
+## Data pipeline: how opportunities reach the site
+1. **Trigger:** GitHub Actions (`.github/workflows/collect.yml`) runs about every 6 hours, or by hand: Actions > Collect opportunities > Run workflow.
+2. **Read:** `scripts/collect.mjs` reads the newest 15 items of each feed in `SOURCES`: Opportunities For Africans, Opportunity Desk, Opportunities for Youth, Opportunities Corners, Scholars4Dev.
+3. **Sort:** the title decides the type (internship, scholarship, grant, training, fellowship, job). Others are skipped.
+4. **Skip:** links already listed or in the Trash, and closed deadlines.
+5. **Enrich:** `scripts/read-page.mjs` reads the deadline and share picture from the article.
+6. **Save:** items arrive as `pending`. With direct publishing on (master only, off by default), items with a picture and a future deadline publish at once.
+7. **Review:** Dashboard > All opportunities > check dates, eligibility and the official link, then approve or reject.
+8. **Log:** Dashboard > Auto collection, or the run on GitHub. `FAILED` means that site did not answer; the others still run.
 
-- `018_collector.sql`: run log and direct publishing switch (master only). Direct publishing needs a picture and a future deadline.
+Secrets (GitHub > Settings > Secrets): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. To add a source, add one `[name, feed URL]` line, run by hand and read the log. Do not get around a site that blocks access.
+
+## Trash
+`017_trash_and_sources.sql`: deleted and rejected records go to `trash`; only the master restores.
+
+## Forgotten admin PIN
+Another admin: master removes and adds them again in Admins. Master: run in Supabase SQL Editor, then enter a new PIN.
+
+    update public.admin_users set pin_hash = null, tries = 0, locked_until = null
+    where user_id = (select id from auth.users where lower(email) = lower('MASTER_EMAIL'));
+
+## Visitor experience
+`ui/ux.js`: friendly errors, loading bar, sign-in messages, 7-day idle sign-out. `ui/review-step.js`: check before sending. `ui/signup-wait.js`: confirm-email screen. `ui/keep-draft.js`: typed listings and applications are kept on the device.
+
+New SQL: `020_listing_photos.sql`.
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).

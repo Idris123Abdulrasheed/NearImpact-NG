@@ -1,3 +1,4 @@
+import './modules/ui/ux.js';
 import './modules/ui/error-monitor.js';
 import './modules/ui/complete-profile.js';
 import './modules/ui/file-preview.js';
