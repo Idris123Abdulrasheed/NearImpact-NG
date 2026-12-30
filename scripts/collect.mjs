@@ -10,10 +10,6 @@ const SOURCES = [
   ['Opportunities for Youth', 'https://opportunitiesforyouth.org/feed/'],
   ['Opportunities Corners', 'https://www.opportunitiescorners.com/feed/'],
   ['Scholars4Dev', 'https://www.scholars4dev.com/feed/'],
-  ['Youth Opportunities', 'https://www.youthop.com/feed'],
-  ['Opportunities Updates', 'https://www.opportunitiesupdates.com/feed/'],
-  ['Advance Africa', 'https://www.advance-africa.com/feed/'],
-  ['After School Africa (scholarships)', 'https://www.afterschoolafrica.com/category/scholarships/feed/'],
 ];
 const db = createClient(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
