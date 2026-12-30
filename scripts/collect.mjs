@@ -7,9 +7,13 @@ import { findDeadline, findImage } from './read-page.mjs';
 const SOURCES = [
   ['Opportunities For Africans', 'https://www.opportunitiesforafricans.com/feed/'],
   ['Opportunity Desk', 'https://opportunitydesk.org/feed/'],
-  ['After School Africa', 'https://www.afterschoolafrica.com/feed/'],
-  ['ScholarshipAir', 'https://www.scholarshipair.com/feed/'],
   ['Opportunities for Youth', 'https://opportunitiesforyouth.org/feed/'],
+  ['Opportunities Corners', 'https://www.opportunitiescorners.com/feed/'],
+  ['Scholars4Dev', 'https://www.scholars4dev.com/feed/'],
+  ['Youth Opportunities', 'https://www.youthop.com/feed'],
+  ['Opportunities Updates', 'https://www.opportunitiesupdates.com/feed/'],
+  ['Advance Africa', 'https://www.advance-africa.com/feed/'],
+  ['After School Africa (scholarships)', 'https://www.afterschoolafrica.com/category/scholarships/feed/'],
 ];
 const db = createClient(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
@@ -64,4 +68,5 @@ lines.push(`${added} new, ${published} published directly, ${added - published} 
 console.log(lines.join('\n'));
 const saved = await db.from('collector_runs').insert({ added, published, log: lines.join('\n').slice(0, 4000) });
 if (saved.error) console.error(`Log not saved: ${saved.error.message}`);
-if (broken) process.exitCode = 1;
+// One site being down is normal; only a run where every site fails is an error.
+if (broken === SOURCES.length) process.exitCode = 1;
