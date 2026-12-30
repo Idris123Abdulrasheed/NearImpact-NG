@@ -1,3 +1,4 @@
+import { loadCollector } from './admin-collector.js';
 import { loadTrash } from './admin-trash.js';
 import './ui/confirm-actions.js';
 import { allowed, loadAccess, markAccess, showDenied } from './admin-access.js';
@@ -28,7 +29,7 @@ function shell() {
           <button type="button" data-section="opportunities">All opportunities</button>
           <button type="button" data-section="projects">All projects</button>
           <button type="button" data-section="impactmakers">Impactmaker applications</button>
-          <button type="button" data-section="projectSubs">Review queue</button>
+          <button type="button" data-section="projectSubs">Website listings</button>
           <button type="button" data-section="subscribers">Subscribers</button>
           <button type="button" data-section="impactmaker_profiles">Edit impactmakers</button>
           <button type="button" data-section="faq">FAQ</button>
@@ -38,6 +39,7 @@ function shell() {
           <button type="button" data-section="media">Gallery</button>
           <button type="button" data-section="activity">Activities</button>
           <button type="button" data-section="admins">Admins</button>
+          <button type="button" data-section="collector">Auto collection</button>
           <button type="button" data-section="trash">🗑 Trash</button>
         </nav>
         <div class="admin-page__filters">
@@ -248,6 +250,10 @@ async function loadRecords() {
   message.textContent = '';
   const csv = document.getElementById('admin-csv');
   csv.innerHTML = '';
+  if (state.section === 'collector') {
+    document.querySelector('.admin-page__filters').hidden = true;
+    return loadCollector(root);
+  }
   if (state.section === 'trash') {
     document.querySelector('.admin-page__filters').hidden = true;
     return loadTrash(root);

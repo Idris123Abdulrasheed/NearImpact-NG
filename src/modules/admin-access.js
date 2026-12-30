@@ -3,7 +3,7 @@ import { supabase } from './supabase.js';
 import { dismissable } from './ui/dismissable.js';
 
 const NEEDS = {
-  opportunities: 'opportunities', projects: 'projects', projectSubs: 'projects', trash: 'master',
+  opportunities: 'opportunities', projects: 'projects', projectSubs: 'projects', trash: 'master', collector: 'opportunities',
   impactmakers: 'impactmakers', impactmaker_profiles: 'impactmakers', subscribers: 'subscribers',
   faq: 'content', partner: 'content', story: 'content', team: 'content', media: 'content', activity: 'content',
   admins: 'master',

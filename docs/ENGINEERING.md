@@ -236,7 +236,9 @@ The master gives each admin: projects, opportunities, content, impactmakers, sub
 ## Trash and automatic collection
 - `017_trash_and_sources.sql`: deleted and rejected records go to `trash`; only the master restores.
 - `scripts/collect.mjs` runs every 6 hours (GitHub Actions) and adds feed items as pending. Secrets: SUPABASE_URL, SUPABASE_SECRET_KEY.
-- [ ] Debt: check each source's terms; extract deadlines; source settings in the dashboard; trusted-source auto-publish; rejection reasons.
+- [ ] Debt: check each source's terms; source settings in the dashboard; review image rights; rejection reasons.
+
+- `018_collector.sql`: run log and direct publishing switch (master only). Direct publishing needs a picture and a future deadline.
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).
