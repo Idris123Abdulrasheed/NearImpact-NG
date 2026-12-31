@@ -1,3 +1,4 @@
+import { offerListingEdit } from "./ui/edit-listing.js";
 import { keepDraft } from "./ui/keep-draft.js";
 import { supabase } from "./supabase.js";
 import { shrinkImage } from "./ui/shrink-image.js";
@@ -254,6 +255,7 @@ export function initListProject() {
       if (!res.ok) throw new Error(data.error || "Could not submit your listing. Try again.");
 
       showDone(data.message || "Thanks! We'll review your listing soon.");
+      offerListingEdit(data.id);
     } catch (err) {
       showError(err.message || "Something went wrong. Try again.");
     } finally {

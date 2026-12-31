@@ -65,6 +65,8 @@ export async function register(name, email, role, password, details = {}) {
     options: { data: { name, role, ...details }, emailRedirectTo: `${location.origin}/` }, // the database trigger copies these to profiles
   });
   if (error) throw new Error(error.message);
+  // Supabase returns no identities when the email is already registered.
+  if (data.user?.identities?.length === 0) throw new Error("An account with this email already exists. Log in, or use Forgot password.");
   // With "Confirm email" on (at launch) there is no session yet.
   if (!data.session) throw new Error("Check your email to confirm your account, then log in.");
   setUser(data.user);

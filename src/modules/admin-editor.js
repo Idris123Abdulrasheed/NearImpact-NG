@@ -97,7 +97,7 @@ export async function loadEditable(root, kind) {
   const reload = () => loadEditable(root, kind);
   root.innerHTML = `${content ? '<p class="admin-page__empty">Once you add one item here, your list replaces the built-in one.</p><button type="button" class="admin-add">+ Add new</button>' : ''}
     ${data.map((r, i) => `<article class="admin-record"><div class="admin-record__main"><h2>${escapeHtml(content ? r.data.q || r.data.name || r.data.title : r.full_name)}</h2></div>
-      <div class="admin-record__actions"><button type="button" data-edit="${i}">Edit</button></div></article>`).join('')}`;
+      <div class="admin-record__actions"><button type="button" data-edit="${i}">Edit</button>${content ? "" : `<button type="button" class="is-danger" data-delete="${r.id}">Delete</button>`}</div></article>`).join('')}`;
   root.querySelector('.admin-add')?.addEventListener('click', () => openEditor(kind, null, reload));
   root.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => openEditor(kind, data[b.dataset.edit], reload)));
 }

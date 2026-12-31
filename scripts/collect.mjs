@@ -25,6 +25,8 @@ const { data: settings } = await db.from('collector_settings').select('auto_publ
 const today = new Date().toISOString().slice(0, 10);
 const lines = [];
 let added = 0, published = 0, broken = 0;
+const expired = await db.rpc('remove_expired');
+lines.push(expired.error ? `Expired clean-up failed: ${expired.error.message}` : `${expired.data} expired item(s) moved to Trash.`);
 for (const [name, url] of SOURCES) {
   try {
     const res = await get(url);

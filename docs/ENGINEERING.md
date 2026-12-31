@@ -262,7 +262,11 @@ Another admin: master removes and adds them again in Admins. Master: run in Supa
 ## Visitor experience
 `ui/ux.js`: friendly errors, loading bar, sign-in messages, 7-day idle sign-out. `ui/review-step.js`: check before sending. `ui/signup-wait.js`: confirm-email screen. `ui/keep-draft.js`: typed listings and applications are kept on the device.
 
-New SQL: `020_listing_photos.sql`.
+New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
+
+- Senders can edit a pending listing for 15 minutes.
+- Opportunities move to Trash 2 days after closing, when the collector runs.
+- Forgot PIN: use the link on the PIN screen (needs your account password).
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).

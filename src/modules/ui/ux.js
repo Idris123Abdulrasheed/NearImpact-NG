@@ -26,6 +26,12 @@ window.fetch = async (...args) => {
   finally { waiting -= 1; clearTimeout(timer); if (!waiting) bar.hidden = true; }
 };
 
+// Kept for a few seconds so it is still shown on the page you are taken to.
+function announce(message) {
+  sessionStorage.setItem('ni-toast', message);
+  toast(message);
+}
+
 export function toast(message) {
   const box = Object.assign(document.createElement('div'), { className: 'ux-toast', role: 'status' });
   const close = Object.assign(document.createElement('button'), { type: 'button', textContent: '×', ariaLabel: 'Close' });
@@ -33,7 +39,11 @@ export function toast(message) {
   box.append(message, close);
   document.body.append(box);
   setTimeout(() => box.remove(), 6000);
+  setTimeout(() => sessionStorage.removeItem('ni-toast'), 4500);
 }
+
+const pending = sessionStorage.getItem('ni-toast');
+if (pending) toast(pending);
 
 const seen = new WeakSet();
 new MutationObserver(() => {
@@ -66,10 +76,10 @@ supabase?.auth.onAuthStateChange((event, session) => {
     }
     localStorage.setItem('ni-last-seen', String(Date.now()));
     localStorage.setItem('ni-signed-in', '1');
-    if (!was) toast("You're signed in. You're now viewing NearImpact as a registered user.");
+    if (!was) announce("You have signed in. You're now viewing NearImpact as a registered user.");
   } else if (was) {
     localStorage.removeItem('ni-signed-in');
     localStorage.removeItem('ni-last-seen');
-    toast("You're signed out. You're now viewing NearImpact as a guest.");
+    announce("You have signed out. You're now viewing NearImpact as a guest.");
   }
 });

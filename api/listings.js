@@ -89,7 +89,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { error } = await auth.client.from("listing_submissions").insert({
+    const { data: created, error } = await auth.client.from("listing_submissions").insert({
       user_id: auth.user.id,
       type: fields.type,
       title: fields.title,
@@ -106,9 +106,10 @@ export default async function handler(req, res) {
       // Only a picture uploaded to our own listing bucket is accepted.
       ...(String(req.body?.image || "").startsWith(`${process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL}/storage/v1/object/public/listing-photos/${auth.user.id}/`)
         ? { image: req.body.image } : {}),
-    });
+    }).select("id").single();
     if (error) throw error;
     return res.status(201).json({
+      id: created.id,
       message: "Thanks! Your listing has been received and will appear on NearImpact once we've reviewed it.",
     });
   } catch (err) {

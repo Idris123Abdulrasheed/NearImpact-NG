@@ -1,3 +1,4 @@
+import { dismissable } from './dismissable.js';
 // "Check your email" screen after sign-up. The typed details stay in the form behind it.
 import { supabase } from '../supabase.js';
 import { renderLoader } from './loader.js';
@@ -9,8 +10,9 @@ export function showSignupWait(email, emailInput) {
   dialog.innerHTML = `${renderLoader({ size: 'lg', label: 'Waiting for your confirmation' })}
     <h2>Check your email</h2><p>We've sent a confirmation link to <strong>${escapeHtml(email)}</strong>. Open it to finish. Look in spam too.</p>
     <p><small>Already registered with this email? Log in or use Forgot password instead.</small></p>
-    <p role="status"></p><button type="button" data-resend>Resend email</button><button type="button" data-other>Use another email</button>`;
-  dialog.addEventListener('cancel', (e) => e.preventDefault());
+    <p role="status"></p><button type="button" data-resend>Resend email</button><button type="button" data-other>Use another email</button><p><a href="/login.html">I've confirmed, log in</a></p>`;
+  dialog.addEventListener('cancel', () => dialog.remove());
+  dismissable(dialog, () => dialog.remove());
   document.body.append(dialog);
   dialog.showModal();
   const note = dialog.querySelector('[role="status"]');

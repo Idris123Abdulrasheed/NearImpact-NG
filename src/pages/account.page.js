@@ -1,3 +1,4 @@
+import { initPasswordToggle, renderPasswordToggle } from '../modules/ui/password-toggle.js';
 import { mountPage } from './page-shell.js';
 import { supabase } from '../modules/supabase.js';
 import { RULES } from '../modules/ui/register-checks.js';
@@ -9,7 +10,7 @@ import '../modules/styles/account.css';
 const resetting = new URLSearchParams(location.search).has('reset');
 
 const field = (name, label) => `<label>${label}
-  <span class="pw-field"><input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required><button type="button">Show</button></span></label>`;
+  <span class="pw-field"><input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required>${renderPasswordToggle()}</span></label>`;
 
 mountPage({
   title: resetting ? 'Reset password' : 'My profile',
@@ -44,11 +45,7 @@ mountPage({
       match.textContent = confirm.value ? (same ? '✓ Passwords match' : '✗ Passwords do not match') : '';
       match.classList.toggle('is-ok', same);
     });
-    form.querySelectorAll('.pw-field button').forEach((eye) => (eye.onclick = () => {
-      const input = eye.previousElementSibling;
-      input.type = input.type === 'password' ? 'text' : 'password';
-      eye.textContent = input.type === 'password' ? 'Show' : 'Hide';
-    }));
+    form.querySelectorAll('.pw-field').forEach((wrap) => initPasswordToggle(wrap.querySelector('input'), wrap.querySelector('.password-toggle')));
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
