@@ -1,3 +1,4 @@
+import { supabase } from "./supabase.js";
 import "./styles/login-page.css";
 import { renderAuthForm, initAuthForm, setAuthMode } from "./auth-form.js";
 import { subscribe } from "./auth.js";
@@ -33,6 +34,9 @@ export function initLoginPage() {
   // /login.html?mode=register opens straight on Create Account
   const mode = new URLSearchParams(window.location.search).get("mode");
   setAuthMode(root, mode);
+  supabase?.auth.getSession().then(({ data }) => {
+    if (data.session) window.location.replace(getNextUrl());
+  });
 
   // Fires on a fresh login/registration AND when an existing session
   // is recovered on load, so one listener covers "already signed in".

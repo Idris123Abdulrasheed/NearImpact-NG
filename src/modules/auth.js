@@ -1,3 +1,4 @@
+import { returnPath } from "./ui/signup-wait.js";
 import { dismissable } from "./ui/dismissable.js";
 /* The one place the site handles sign-in, now backed by Supabase Auth.
    Other files keep using the same functions as before. */
@@ -62,7 +63,7 @@ export async function register(name, email, role, password, details = {}) {
   const { data, error } = await client().auth.signUp({
     email,
     password,
-    options: { data: { name, role, ...details }, emailRedirectTo: `${location.origin}/` }, // the database trigger copies these to profiles
+    options: { data: { name, role, ...details }, emailRedirectTo: location.origin + returnPath() }, // the database trigger copies these to profiles
   });
   if (error) throw new Error(error.message);
   // Supabase returns no identities when the email is already registered.

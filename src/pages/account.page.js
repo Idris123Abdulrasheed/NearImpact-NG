@@ -9,14 +9,15 @@ import '../modules/styles/account.css';
 // The emailed reset link adds ?reset=1; then only the password card is shown.
 const resetting = new URLSearchParams(location.search).has('reset');
 
-const field = (name, label) => `<label>${label}
-  <span class="pw-field"><input name="${name}" type="password" autocomplete="new-password" placeholder="●●●●●●●●" required>${renderPasswordToggle()}</span></label>`;
+const field = (name, label, autocomplete = 'new-password') => `<label>${label}
+  <span class="pw-field"><input name="${name}" type="password" autocomplete="${autocomplete}" placeholder="●●●●●●●●" required>${renderPasswordToggle()}</span></label>`;
 
 mountPage({
   title: resetting ? 'Reset password' : 'My profile',
   html: `<main class="account">${resetting ? '' : profileHtml(ROLES)}<div class="account__card">
     <h1>${resetting ? 'Reset password' : 'Change password'}</h1><p class="account__intro">Choose a new password for your account.</p>
     <form id="reset" novalidate>
+      ${resetting ? '' : field('current', 'Current password', 'current-password')}
       ${field('password', 'New password')}
       <div class="account__bar"><i></i></div>
       <ul>${RULES.map(([text]) => `<li>${text}</li>`).join('')}</ul>
@@ -59,6 +60,14 @@ mountPage({
       if (password.value !== confirm.value) return say('Passwords do not match.');
       button.disabled = true;
       button.textContent = 'Resetting…';
+      if (!resetting) {
+        const check = await supabase.auth.signInWithPassword({ email: data.session.user.email, password: form.elements.current.value });
+        if (check.error) {
+          button.disabled = false;
+          button.textContent = 'Change password';
+          return say('Your current password is not correct. If you have forgotten it, log out and use Forgot password.');
+        }
+      }
       const { error } = await supabase.auth.updateUser({ password: password.value });
       if (error) {
         button.disabled = false;
