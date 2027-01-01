@@ -1,5 +1,4 @@
 import { loadCollector } from './admin-collector.js';
-import { setRecoveryPin } from './admin-gate.js';
 import { framingBox, kindOf } from './ui/card-preview.js';
 import { loadTrash } from './admin-trash.js';
 import './ui/confirm-actions.js';
@@ -24,7 +23,6 @@ function shell() {
       <div class="admin-page__wrap">
         <header class="admin-page__header">
           <div><p class="admin-page__eyebrow">NEARIMPACT ADMIN</p><h1>Administration</h1><p>Review submissions and manage approved community content.</p></div>
-          <button type="button" id="admin-recovery">Set recovery PIN</button>
           ${renderMoreLink({ href: '/', label: 'Back to home', direction: 'back' })}
         </header>
         <div class="admin-page__stats" id="admin-stats">${renderLoader({ size: 'lg', variant: 'block', label: 'Loading…' })}</div>
@@ -313,7 +311,7 @@ async function fillRecords() {
     if (!isMaker) root.querySelectorAll('[data-frame]').forEach((box) => {
       const record = records.find((r) => r.id === Number(box.dataset.frame));
       framingBox(box, record, kindOf(record.type),
-        (image) => request(path, { method: 'PATCH', body: JSON.stringify({ id: record.id, image }) }));
+        record.status === 'pending' ? (image) => request(path, { method: 'PATCH', body: JSON.stringify({ id: record.id, image }) }) : null);
     });
   } catch (error) {
     root.innerHTML = '<p class="admin-page__empty">Could not load records.</p>';
@@ -357,7 +355,6 @@ export async function initAdminDashboard() {
   state.section = (await loadAccess()) || state.section;
   root.querySelectorAll('[data-section]').forEach((b) => b.classList.toggle('is-active', b.dataset.section === state.section));
   await loadRecords();
-  document.getElementById('admin-recovery').addEventListener('click', setRecoveryPin);
   root.addEventListener('click', async (event) => {
     const tab = event.target.closest('[data-section]');
     if (tab) {

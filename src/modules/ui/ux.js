@@ -83,6 +83,7 @@ supabase?.auth.onAuthStateChange((event, session) => {
     if (!was) announce("You have signed in. You're now viewing NearImpact as a registered user.");
   } else if (was) {
     localStorage.removeItem('ni-signed-in');
+    localStorage.removeItem('ni-sent-listing');
     announce("You have signed out. You're now viewing NearImpact as a guest.");
   } else if (event === 'INITIAL_SESSION') welcome();
 });

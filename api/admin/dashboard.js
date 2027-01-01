@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return findPhoto(client, table, id, res);
     const change = {};
     if (['approved', 'rejected', 'pending'].includes(input.status)) change.status = input.status;
-    if (input.image && /^https:\/\//i.test(input.image || '')) change.image = input.image;
+    if (input.image && /^(https:\/\/|\/(?!\/))/i.test(input.image)) change.image = input.image; // https, or a picture on this site
     if (!Object.keys(change).length) return res.status(400).json({ error: 'Nothing to change' });
     const { data: changed, error } = await client.from(table).update(change).eq('id', id).select('id');
     if (!error && !changed.length) return res.status(403).json({ error: 'No permission, or your PIN expired. Reload the page.' });

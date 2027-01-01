@@ -268,10 +268,11 @@ New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
 
 - Senders can edit a pending listing for 15 minutes.
 - Opportunities move to Trash 2 days after closing, when the collector runs.
-- Forgot PIN: use the link on the PIN screen. It asks for the 4-digit recovery PIN (set it with "Set recovery PIN" on the dashboard), or the account password if none is set.
+- Forgot PIN: use the link on the PIN screen. It asks for the 4-digit recovery PIN. If none is set it asks for the account password, and a new recovery PIN can be chosen there (`023_recovery_pin_at_forgot.sql`).
+- An unfinished listing (words and picture) is kept on the device; a sent one is offered again for 15 minutes.
 
 ## Cards, pictures and tags
-- `ui/frame.js`: a card shows the whole picture unless the picture address ends in `#fill=x,y`. Admins set this under each card preview.
+- `ui/frame.js`: a card fills its box with the picture. Admins drag or enlarge it on the card preview; the choice is kept at the end of the picture address (`#pos=x,y,zoom` or `#whole`).
 - `ui/card-preview.js`: the one preview used by the listing form, "Review your listing" and the dashboard.
 - `022_sdg_tags_recovery_pin.sql`: the database adds SDG tags to untagged projects and opportunities.
 - International opportunities: State = `International`, or a location naming international, global, worldwide, abroad or Africa.

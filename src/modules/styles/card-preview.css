@@ -1,5 +1,7 @@
 .card-preview{max-width:320px;margin:0 auto 12px;text-align:left;white-space:normal}
 .card-preview__tools,.card-preview__note{max-width:320px;margin:0 auto 12px;text-align:left}
-.card-preview__tools label{display:block;margin:8px 0}
-.card-preview__tools label[hidden]{display:none}
+.card-preview__tools label{display:block;margin:10px 0}
 .card-preview__tools input[type=range]{display:block;width:100%}
+.card-preview--edit{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card-preview--edit:active{cursor:grabbing}
+.card-preview--edit *{pointer-events:none}

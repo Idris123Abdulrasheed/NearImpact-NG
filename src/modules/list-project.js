@@ -1,5 +1,6 @@
 import { offerListingEdit } from "./ui/edit-listing.js";
 import { keepDraft } from "./ui/keep-draft.js";
+import { keepPhoto, forgetPhoto } from "./ui/keep-photo.js";
 import { supabase } from "./supabase.js";
 import { shrinkImage } from "./ui/shrink-image.js";
 import { reviewBeforeSend } from "./ui/review-step.js";
@@ -18,6 +19,17 @@ import { saveDraft, restoreDraft } from "./ui/form-draft.js";
 
 // ① CONFIG:
 const MAX_SDGS = 3;
+const SENT = "ni-sent-listing"; // the listing just sent, while it can still be changed
+const EDIT_TIME = 15 * 60 * 1000;
+
+function recentlySent() {
+  try {
+    const sent = JSON.parse(localStorage.getItem(SENT));
+    if (sent && Date.now() - sent.at < EDIT_TIME) return sent;
+    localStorage.removeItem(SENT);
+  } catch { /* nothing kept */ }
+  return null;
+}
 
 // ② RENDERING — PIECES:
 function renderTypeOptions() {
@@ -259,6 +271,8 @@ export function initListProject() {
       if (res.status === 401) throw new Error("Please log in to submit your listing.");
       if (!res.ok) throw new Error(data.error || "Could not submit your listing. Try again.");
 
+      try { localStorage.setItem(SENT, JSON.stringify({ id: data.id, at: Date.now() })); } catch {}
+      forgetPhoto("list-project");
       showDone(data.message || "Thanks! We'll review your listing soon.");
       offerListingEdit(data.id);
     } catch (err) {
@@ -269,9 +283,19 @@ export function initListProject() {
     }
   }
 
+  // Back within 15 minutes of sending: offer the same listing again.
+  const sent = recentlySent();
+  if (sent) {
+    showDone("Your listing has been sent. You can still change it for 15 minutes after sending.");
+    offerListingEdit(sent.id);
+    panel.querySelector('a[href="/list-project.html"]').addEventListener("click", () => localStorage.removeItem(SENT));
+    return;
+  }
+
   // refill anything typed before a trip to /login
   restoreDraft(form, "list-project");
   keepDraft(form, "list-project");
+  keepPhoto(form.elements.photo, "list-project");
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

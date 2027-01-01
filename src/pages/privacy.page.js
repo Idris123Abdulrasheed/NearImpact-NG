@@ -37,7 +37,7 @@ mountDocPage({
       id: "cookies",
       heading: "Cookies",
       paragraphs: [
-        "When you log in, your browser keeps a sign-in token in its local storage so that you stay signed in until you log out. Log out when you are using a shared device.",
+        "When you log in, your browser keeps a sign-in token. With Remember me ticked you stay signed in until you log out; without it, until you close your browser. Log out when you are using a shared device.",
         "We do not currently use advertising or analytics cookies. If that changes, we will update this page first.",
       ],
     },

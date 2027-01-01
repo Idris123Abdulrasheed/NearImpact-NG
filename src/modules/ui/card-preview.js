@@ -2,7 +2,7 @@
 import '../styles/card-preview.css';
 import { renderProjectCard } from './project-card.js';
 import { renderOpportunityCard } from './opportunity-card.js';
-import { readFrame, writeFrame, frameStyle } from './frame.js';
+import { readFrame, writeFrame, frameCss } from './frame.js';
 
 const PROJECT_TYPES = ['project', 'volunteer', 'training'];
 export const kindOf = (type) => (PROJECT_TYPES.includes(type) ? 'project' : 'opportunity');
@@ -18,33 +18,61 @@ export function cardPreview(r, kind = kindOf(r.type)) {
   return `<div class="card-preview" inert>${card}</div>`;
 }
 
-// Preview plus picture controls. save(address) runs after each change.
+// Preview the admin can drag with a finger or mouse. save(address) runs after each change.
 export function framingBox(box, record, kind, save) {
   box.innerHTML = cardPreview(record, kind);
   if (!record.image) {
     box.insertAdjacentHTML('beforeend', '<p class="card-preview__note">No picture yet.</p>');
     return;
   }
-  const { fill, x, y } = readFrame(record.image);
+  if (!save) return; // already reviewed: look only
+  const card = box.querySelector('.card-preview');
+  card.removeAttribute('inert'); // it has to feel the finger
+  card.classList.add('card-preview--edit');
   box.insertAdjacentHTML('beforeend', `<div class="card-preview__tools">
-    <label>Picture <select><option value="">Show the whole picture</option><option value="fill"${fill ? ' selected' : ''}>Fill the box</option></select></label>
-    <label data-move>Left ↔ right <input type="range" min="0" max="100" value="${x}"></label>
-    <label data-move>Top ↕ bottom <input type="range" min="0" max="100" value="${y}"></label>
+    <p>Drag the picture on the card to move it.</p>
+    <label>Enlarge <input type="range" min="100" max="300" step="5"></label>
+    <label><input type="checkbox"> Show the whole picture</label>
     <p role="status"></p></div>`);
-  const mode = box.querySelector('select');
-  const [across, down] = box.querySelectorAll('input[type="range"]');
+  const slider = box.querySelector('input[type="range"]');
+  const whole = box.querySelector('input[type="checkbox"]');
   const note = box.querySelector('[role="status"]');
-  const address = () => writeFrame(record.image, { fill: mode.value === 'fill', x: across.value, y: down.value });
-  const show = () => {
-    box.querySelectorAll('[data-move]').forEach((el) => { el.hidden = mode.value !== 'fill'; });
-    const img = box.querySelector('.card-preview img');
-    if (img) img.setAttribute('style', frameStyle(address()).slice(8, -1));
-  };
-  box.querySelector('.card-preview__tools').addEventListener('input', show);
-  box.querySelector('.card-preview__tools').addEventListener('change', async () => {
+  const frame = readFrame(record.image);
+  slider.value = frame.zoom;
+  whole.checked = frame.whole;
+  const img = () => card.querySelector('img');
+  const address = () => writeFrame(record.image, frame);
+  const show = () => img()?.setAttribute('style', frameCss(address()));
+  const store = async () => {
+    const next = address();
+    if (next === record.image) return;
     note.textContent = 'Saving…';
-    try { await save(address()); record.image = address(); note.textContent = 'Saved.'; }
+    try { await save(next); record.image = next; note.textContent = 'Saved.'; }
     catch (error) { note.textContent = error.message; }
+  };
+
+  let last = null;
+  card.addEventListener('dragstart', (event) => event.preventDefault());
+  card.addEventListener('pointerdown', (event) => {
+    if (!img() || frame.whole) return;
+    last = [event.clientX, event.clientY];
+    card.setPointerCapture(event.pointerId);
   });
-  show();
+  card.addEventListener('pointermove', (event) => {
+    if (!last) return;
+    const picture = img();
+    const { offsetWidth: w, offsetHeight: h, naturalWidth, naturalHeight } = picture;
+    const size = Math.max(w / naturalWidth, h / naturalHeight) * (frame.zoom / 100);
+    const move = (value, by, spare) => (spare > 1 ? Math.min(100, Math.max(0, value - (by / spare) * 100)) : value);
+    frame.x = move(frame.x, event.clientX - last[0], naturalWidth * size - w);
+    frame.y = move(frame.y, event.clientY - last[1], naturalHeight * size - h);
+    last = [event.clientX, event.clientY];
+    show();
+  });
+  const drop = () => { if (last) { last = null; store(); } };
+  card.addEventListener('pointerup', drop);
+  card.addEventListener('pointercancel', drop);
+  slider.addEventListener('input', () => { frame.zoom = Number(slider.value); frame.whole = false; whole.checked = false; show(); });
+  slider.addEventListener('change', store);
+  whole.addEventListener('change', () => { frame.whole = whole.checked; show(); store(); });
 }

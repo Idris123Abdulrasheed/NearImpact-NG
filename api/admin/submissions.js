@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       const service = createServiceClient().from('listing_submissions');
       const { data: row } = await service.select('image').eq('id', id).eq('status', 'pending').maybeSingle();
       const { image } = req.body;
-      if (!row?.image || image.split('#')[0] !== row.image.split('#')[0] || !/^[^#]*(#fill=\d{1,3},\d{1,3})?$/.test(image)) {
+      if (!row?.image || image.split('#')[0] !== row.image.split('#')[0] || !/^[^#]*(#pos=\d{1,3},\d{1,3},\d{3}|#whole)?$/.test(image)) {
         return res.status(400).json({ error: 'Could not adjust this picture' });
       }
       const { error } = await createServiceClient().from('listing_submissions').update({ image }).eq('id', id);
