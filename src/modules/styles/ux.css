@@ -31,13 +31,8 @@ body dialog{overflow-wrap:anywhere}
 .ux-edit :is(input,select,textarea){box-sizing:border-box;display:block;width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 .account label:has(:required)>span:first-child::after{content:none}
 .pw-field .password-toggle{font-size:1.25rem}
-/* Picture boxes: the button and file name sit in the centre */
-body input[type=file]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:auto;text-align:center}
-body input[type=file]::file-selector-button{margin:0 auto}
 
 /* Monkey toggle: centred in the box, on the right */
 .pw-field{display:flex!important}
 .pw-field input{flex:1;margin:0!important}
 .pw-field .password-toggle{position:absolute!important;top:0!important;bottom:0!important;right:8px!important;margin:auto 0!important;transform:none!important;width:36px;height:36px;display:grid;place-items:center;padding:0!important;line-height:1}
-/* Taller picture box with equal space above and below */
-html body input[type=file]{min-height:132px;padding:26px 14px}

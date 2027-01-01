@@ -4,17 +4,13 @@ document.addEventListener('change', (event) => {
   if (input.type !== 'file') return;
   if (input.nextElementSibling?.classList.contains('file-preview')) input.nextElementSibling.remove();
   const file = input.files[0];
-  input.classList.toggle('has-file', Boolean(file));
-  if (!file) return;
+  if (!file?.type.startsWith('image/')) return; // the box itself already shows the file name
   const box = document.createElement('figure');
   box.className = 'file-preview';
-  if (file.type.startsWith('image/')) {
-    const img = document.createElement('img');
-    img.alt = 'Preview of the chosen picture';
-    img.src = URL.createObjectURL(file);
-    img.onload = () => URL.revokeObjectURL(img.src);
-    box.append(img);
-  }
-  box.append(Object.assign(document.createElement('figcaption'), { textContent: file.name }));
+  const img = document.createElement('img');
+  img.alt = 'Preview of the chosen picture';
+  img.src = URL.createObjectURL(file);
+  img.onload = () => URL.revokeObjectURL(img.src);
+  box.append(img);
   input.after(box);
 });

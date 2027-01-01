@@ -5,8 +5,8 @@ import { escapeHtml } from './escape-html.js';
 import logo from '../../assets/brand/logo.png';
 import '../styles/signup-wait.css';
 
-const ARROWS = '<svg class="ux-wait__arrows" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h21m-6-6 6 6-6 6M27 22H6m6-6-6 6 6 6"/></svg>';
-const MAIL = '<svg class="ux-wait__mail" viewBox="0 0 64 48" aria-hidden="true"><rect width="64" height="48" rx="7" fill="#2f8fd8"/><path d="M4 7l28 22L60 7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROWS = '<svg class="ux-wait__arrows" viewBox="0 0 32 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h23m-6-6 6 6-6 6M28 31H5m6-6-6 6 6 6"/></svg>';
+const MAIL = '<svg class="ux-wait__mail" viewBox="0 0 64 48" aria-hidden="true"><linearGradient id="ni-mail" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0c5831"/><stop offset="1" stop-color="#499e16"/></linearGradient><rect width="64" height="48" rx="7" fill="url(#ni-mail)"/><path d="M5 8l27 21L59 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // idrisadeiza2005@gmail.com is shown as idris.....a2005@gmail.com
 function maskEmail(email) {
@@ -23,10 +23,10 @@ export function returnPath() {
 export function showSignupWait(email, emailInput) {
   const dialog = document.createElement('dialog');
   dialog.className = 'ux-wait';
-  dialog.innerHTML = `<div class="ux-wait__art"><figure><img src="${logo}" alt=""><figcaption>NearImpact</figcaption></figure>${ARROWS}${MAIL}</div>
+  dialog.innerHTML = `<div class="ux-wait__art"><img src="${logo}" alt="NearImpact">${ARROWS}${MAIL}</div>
     <h2>Check your email.</h2><p>We've sent a confirmation link to <strong>${escapeHtml(maskEmail(email))}</strong>. Click it to finish. Look in spam too.</p>
     <p role="status"></p>
-    <div class="ux-wait__buttons"><button type="button" data-resend>Resend email</button><button type="button" data-other>Use another email</button></div>
+    <div class="ux-wait__buttons"><button type="button" data-resend>Resend</button><button type="button" data-other>Use another email</button></div>
     <p class="ux-wait__foot">If you are already registered with this email click <a href="/login.html">login</a> or <a href="/login.html?mode=forgot">forgotten password</a> instead</p>`;
   document.body.append(dialog);
   dialog.showModal();

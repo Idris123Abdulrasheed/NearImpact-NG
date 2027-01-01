@@ -262,6 +262,8 @@ Another admin: master removes and adds them again in Admins. Master: run in Supa
 ## Visitor experience
 `ui/ux.js`: friendly errors, loading bar, sign-in messages, 7-day idle sign-out. `ui/review-step.js`: check before sending. `ui/signup-wait.js`: confirm-email screen. `ui/keep-draft.js`: typed listings and applications are kept on the device.
 
+File boxes are styled only in `base.css`. Keep them out of general input rules (`glass.css` once forced them to 48px tall). In forms with show-password buttons, select the main button with `button[type="submit"]`.
+
 New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
 
 - Senders can edit a pending listing for 15 minutes.

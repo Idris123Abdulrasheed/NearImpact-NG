@@ -31,8 +31,9 @@ mountPage({
     if (!resetting) initProfile();
     const form = document.getElementById('reset');
     const { password, confirm } = form.elements;
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type="submit"]'); // not the show-password buttons
     const note = form.querySelector('.account__note');
+    const label = button.textContent;
     const match = form.querySelector('.account__match');
     const score = () => RULES.filter(([, test]) => test(password.value)).length;
     const say = (text, ok = false) => { note.textContent = text; note.classList.toggle('is-ok', ok); };
@@ -59,24 +60,24 @@ mountPage({
       if (score() < RULES.length) return say('Meet all the password points first.');
       if (password.value !== confirm.value) return say('Passwords do not match.');
       button.disabled = true;
-      button.textContent = 'Resetting…';
+      button.textContent = resetting ? 'Resetting…' : 'Changing…';
       if (!resetting) {
         const check = await supabase.auth.signInWithPassword({ email: data.session.user.email, password: form.elements.current.value });
         if (check.error) {
           button.disabled = false;
-          button.textContent = 'Change password';
+          button.textContent = label;
           return say('Your current password is not correct. If you have forgotten it, log out and use Forgot password.');
         }
       }
       const { error } = await supabase.auth.updateUser({ password: password.value });
       if (error) {
         button.disabled = false;
-        button.textContent = resetting ? 'Reset password' : 'Change password';
+        button.textContent = label;
         return say(error.message);
       }
       say(resetting ? 'Password changed. Taking you to your account…' : 'Password changed.', true);
       if (resetting) setTimeout(() => location.replace('/'), 1500); // already signed in by the reset link
-      else { button.disabled = false; button.textContent = 'Change password'; form.reset(); }
+      else { button.disabled = false; button.textContent = label; form.reset(); }
     };
   },
 });

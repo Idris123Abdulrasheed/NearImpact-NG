@@ -266,9 +266,8 @@ dialog{margin:auto}
 /* Mark compulsory fields */
 label:has(:required)>span:first-child::after{content:" *";color:#c0392b}
 
-/* File pickers */
-input[type=file]{box-sizing:border-box;width:100%;padding:14px;border:2px dashed var(--line);border-radius:16px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer}
-input[type=file]::file-selector-button{margin-right:12px;padding:10px 18px;border:0;border-radius:999px;background:#2b5a47;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-input[type=file].has-file{color:transparent}
-.file-preview{margin:10px 0 0;text-align:center;font-size:.85rem;overflow-wrap:anywhere}
-.file-preview img{display:block;max-width:100%;max-height:180px;margin:0 auto 6px;border-radius:14px}
+/* File pickers: button above the file name, same space above and below */
+input[type=file]{display:block;box-sizing:border-box;width:100%;height:auto;padding:18px 14px;border:2px dashed var(--line);border-radius:16px;background:var(--white);color:var(--ink);font:inherit;line-height:1.4;text-align:center;text-align-last:center;cursor:pointer}
+input[type=file]::file-selector-button{display:block;margin:0 auto 20px;padding:10px 18px;border:0;border-radius:999px;background:#2b5a47;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.file-preview{margin:10px 0 0;text-align:center}
+.file-preview img{display:block;max-width:100%;max-height:180px;margin:0 auto;border-radius:14px}
