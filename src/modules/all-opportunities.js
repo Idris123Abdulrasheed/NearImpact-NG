@@ -51,6 +51,26 @@ function pageHref(filters, page) {
 }
 
 // ③ RENDERING — SHELL:
+// "Select state" on the left, "International" on the right.
+function renderStateField(selected) {
+  const international = selected === "International";
+  const items = STATE_OPTIONS.map(
+    ([value]) => `<option value="${escapeHtml(value)}"${value === selected ? " selected" : ""}>${escapeHtml(value)}</option>`
+  ).join("");
+  return `
+    <div class="all-opportunities__field glass-field">
+      <span>State</span>
+      <div class="all-opportunities__state">
+        <select name="state" aria-label="Select state">
+          <option value="${international ? "International" : ""}">Select state</option>
+          ${items}
+        </select>
+        <button type="button" id="ao-international" aria-pressed="${international}">International</button>
+      </div>
+    </div>
+  `;
+}
+
 function renderSelect({ name, label, placeholder, options, selected }) {
   const items = options
     .map(
@@ -89,7 +109,7 @@ export function renderAllOpportunities() {
           <h2 class="all-opportunities__filters-title">Filter opportunities</h2>
           <div class="all-opportunities__filters-row">
             ${renderSelect({ name: "type", label: "Type", placeholder: "All types", options: TYPE_OPTIONS, selected: filters.type })}
-            ${renderSelect({ name: "state", label: "State", placeholder: "All states", options: STATE_OPTIONS, selected: filters.state })}
+            ${renderStateField(filters.state)}
             ${renderSelect({ name: "sdg", label: "SDG", placeholder: "All SDGs", options: SDG_OPTIONS, selected: filters.sdg })}
             ${renderSelect({ name: "status", label: "Status", placeholder: "All statuses", options: STATUS_OPTIONS, selected: filters.status })}
           </div>
@@ -148,6 +168,14 @@ export async function initAllOpportunities() {
   if (!grid || !count || !pagination) return;
 
   const filters = readFilters();
+
+  const international = document.getElementById("ao-international");
+  international?.addEventListener("click", () => {
+    const select = international.previousElementSibling;
+    select.options[0].value = filters.state === "International" ? "" : "International";
+    select.selectedIndex = 0;
+    select.form.requestSubmit();
+  });
 
   try {
     const data = await fetchOpportunities({ ...filters, pageSize: PAGE_SIZE });

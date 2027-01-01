@@ -253,9 +253,9 @@
 .project-list__card-place{color:var(--muted)}
 
 /* Picture behind the place, title and organisation */
-.project-list__card-cover.project-list__card-image{position:relative;height:215px;overflow:hidden}
-.project-list__card-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.project-list__card-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.85))}
+.project-list__card-cover.project-list__card-image{position:relative;height:285px;overflow:hidden;background:var(--card-deep,#172a22)}
+.project-list__card-cover img{position:absolute;top:0;left:0;width:100%;height:180px;object-fit:contain}
+.project-list__card-cover .project-list__card-image-icon{bottom:90px;color:#fff}
 .project-list__card-cover .project-list__card-type{z-index:2}
 .project-list__card-overlay{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:16px 22px;text-align:left;text-shadow:0 1px 3px #000}
 .project-list__card-overlay h3,.project-list__card-overlay p{margin:4px 0 0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -267,4 +267,3 @@
 .project-list__card .project-list__card-volunteers{color:#d2e0d8}
 .project-list__card .project-list__card-sdg-tags span{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .project-list__card .project-list__view-btn{width:auto;flex:none;margin:0;padding:9px 18px;border:0;border-radius:999px;background:#fff;color:#172a22;font-weight:700}
-.project-list__card-cover::after{background:linear-gradient(transparent 25%,rgba(23, 42, 34,.55) 65%,#172a22)}

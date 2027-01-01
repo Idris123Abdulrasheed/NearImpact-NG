@@ -5,9 +5,7 @@
 body .project-list__card,body .opportunities__card,body .impactmakers-page__card,body .showcase article{border-radius:var(--card-radius);box-shadow:var(--aura);overflow:hidden}
 body .impactmakers-page__card,body .showcase article{background:var(--wash)}
 body .project-list__card .project-list__card-content{background:var(--card-deep)}
-body .project-list__card-cover::after{background:linear-gradient(transparent 25%,rgba(58, 72, 67,.55) 65%,var(--card-deep))}
 body .opportunities__card--cover{background:linear-gradient(135deg,#637b71,var(--card-deep))}
-body .opportunities__card--cover::after{background:linear-gradient(transparent 20%,rgba(58, 72, 67,.7) 60%,var(--card-deep))}
 
 /* Success stories: one quiet sage surface, no borders or gradients */
 body .testimonials__single .testimonials__card{background:color-mix(in srgb,#3f7a5c 29%,var(--white));border:1px solid color-mix(in srgb,#3f7a5c 55%,var(--white));border-radius:22px;box-shadow:0 14px 32px rgba(30,60,45,.2)}

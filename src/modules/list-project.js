@@ -3,6 +3,7 @@ import { keepDraft } from "./ui/keep-draft.js";
 import { supabase } from "./supabase.js";
 import { shrinkImage } from "./ui/shrink-image.js";
 import { reviewBeforeSend } from "./ui/review-step.js";
+import { cardPreview } from "./ui/card-preview.js";
 import { renderLoader } from "./ui/loader.js";
 import "./styles/glass.css";
 import "./styles/list-project.css";
@@ -81,7 +82,7 @@ export function renderListProject() {
             <div class="list-project__row">
               <label class="list-project__field glass-field">
                 <span>State</span>
-                <select name="state" required><option value="">Select state</option>${Object.keys(STATE_LGAS).map((x) => `<option>${x}</option>`).join("")}</select>
+                <select name="state" required><option value="">Select state</option><option>International</option>${Object.keys(STATE_LGAS).map((x) => `<option>${x}</option>`).join("")}</select>
                 <datalist id="list-project-states">${stateOptions}</datalist>
               </label>
 
@@ -188,7 +189,11 @@ export function initListProject() {
     const lgas = STATE_LGAS[form.elements.state.value] || [];
     form.elements.lga.innerHTML = `<option value="">Select LGA</option>${lgas.map((x) => `<option>${x}</option>`).join("")}`;
   });
-  reviewBeforeSend(form);
+  reviewBeforeSend(form, () => {
+    const file = form.elements.photo.files[0];
+    const typed = readPayload();
+    return cardPreview({ ...typed, image: file ? URL.createObjectURL(file) : "" });
+  });
 
   function showError(message) {
     errorEl.textContent = message;

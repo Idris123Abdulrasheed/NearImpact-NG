@@ -164,3 +164,8 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.all-opportunities__state{display:flex;gap:8px}
+.all-opportunities__state select{flex:1;min-width:0}
+.all-opportunities__state button{flex:none;height:48px;padding:0 14px;border:1px solid var(--canopy);border-radius:12px;background:transparent;color:var(--canopy);font:inherit;font-weight:700;cursor:pointer}
+.all-opportunities__state button[aria-pressed="true"]{background:var(--canopy);color:#fff}

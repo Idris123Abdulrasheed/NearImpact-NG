@@ -2,6 +2,7 @@ import "../styles/opportunities.css";
 import { icon } from "../data/icons.js";
 import { getTypeMeta } from "../data/type-meta.js";
 import { escapeHtml } from "./escape-html.js";
+import { frameStyle } from "./frame.js";
 // ONE card renderer shared by the landing section and the
 // all-opportunities page. DEVELOPERS NOTE at the bottom.
 
@@ -37,11 +38,14 @@ export function renderOpportunityCard(opp) {
 
   return `
     <article class="opportunities__card opportunities__card--cover">
-      ${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      ${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"${frameStyle(opp.image)}>` : ""}
       <div class="opportunities__card-content">
-        <span class="opportunities__badge opportunities__badge--${escapeHtml(opp.type)}">${escapeHtml(meta.label)}</span>
+        <div class="opportunities__tags">
+          <span class="opportunities__badge opportunities__badge--${escapeHtml(opp.type)}">${escapeHtml(meta.label)}</span>
+          ${(opp.sdgs || []).slice(0, 2).map((n) => `<span class="opportunities__sdg">SDG ${escapeHtml(String(n))}</span>`).join("")}
+        </div>
         <h3><a class="opportunities__card-title" href="${url}">${escapeHtml(opp.title)}</a></h3>
-        <p>${escapeHtml(opp.location || "Nigeria")} · ${escapeHtml(formatClosing(opp.closesOn))}</p>
+        <p>${escapeHtml(opp.location || (opp.state === "International" ? "International" : "Nigeria"))} · ${escapeHtml(formatClosing(opp.closesOn))}</p>
         <div class="opportunities__card-footer"><strong>${escapeHtml(opp.reward || "")}</strong><a href="${url}">View</a></div>
       </div>
     </article>

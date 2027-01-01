@@ -2,7 +2,7 @@ import { returnPath } from "./ui/signup-wait.js";
 import { dismissable } from "./ui/dismissable.js";
 /* The one place the site handles sign-in, now backed by Supabase Auth.
    Other files keep using the same functions as before. */
-import { supabase, setRememberSession } from "./supabase.js";
+import { supabase } from "./supabase.js";
 
 let user = null; // { id, name, email, role } | null
 let started = false;
@@ -50,8 +50,7 @@ export function initAuth() {
   supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user));
 }
 
-export async function login(email, password, remember = false) {
-  setRememberSession(remember);
+export async function login(email, password) {
   const { data, error } = await client().auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
   setUser(data.user);
@@ -59,7 +58,6 @@ export async function login(email, password, remember = false) {
 }
 
 export async function register(name, email, role, password, details = {}) {
-  setRememberSession(true);
   const { data, error } = await client().auth.signUp({
     email,
     password,

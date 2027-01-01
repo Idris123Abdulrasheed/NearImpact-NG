@@ -1,4 +1,6 @@
 import { loadCollector } from './admin-collector.js';
+import { setRecoveryPin } from './admin-gate.js';
+import { framingBox, kindOf } from './ui/card-preview.js';
 import { loadTrash } from './admin-trash.js';
 import './ui/confirm-actions.js';
 import { allowed, loadAccess, markAccess, showDenied } from './admin-access.js';
@@ -22,6 +24,7 @@ function shell() {
       <div class="admin-page__wrap">
         <header class="admin-page__header">
           <div><p class="admin-page__eyebrow">NEARIMPACT ADMIN</p><h1>Administration</h1><p>Review submissions and manage approved community content.</p></div>
+          <button type="button" id="admin-recovery">Set recovery PIN</button>
           ${renderMoreLink({ href: '/', label: 'Back to home', direction: 'back' })}
         </header>
         <div class="admin-page__stats" id="admin-stats">${renderLoader({ size: 'lg', variant: 'block', label: 'Loading…' })}</div>
@@ -114,6 +117,12 @@ async function loadList(root) {
         : '<p class="admin-page__empty">No records in this view.</p>';
       root.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () =>
         openEditor(state.section, items.find((r) => r.id === Number(b.dataset.edit)), loadRecords)));
+      const table = state.section;
+      root.querySelectorAll('[data-frame]').forEach((box) => {
+        const record = items.find((r) => r.id === Number(box.dataset.frame));
+        framingBox(box, record, table === 'projects' ? 'project' : 'opportunity',
+          (image) => request('/api/admin/dashboard', { method: 'PATCH', body: JSON.stringify({ table, id: record.id, image }) }));
+      });
       return;
     }
     csvDownload(items);
@@ -153,6 +162,7 @@ function itemCard(r, all) {
     <div class="admin-record__top"><h2>${escapeHtml(r.title)}</h2><span class="admin-record__status admin-record__status--${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></div>
     <p class="admin-record__meta">${escapeHtml(r.organisation || '')}</p>
     ${twins.length ? `<p class="admin-record__warning">Possible duplicate of ${twins.length} record(s): ${twins.map((t) => escapeHtml(t.status)).join(', ')}. Compare before approving.</p>` : ''}
+    <details${r.status === 'pending' ? ' open' : ''}><summary>Card preview</summary><div data-frame="${r.id}"></div></details>
     <details><summary>View details</summary>
       ${fields.filter(([, v]) => v).map(([k, v]) => `<p class="admin-record__body"><strong>${k}:</strong> ${escapeHtml(String(v))}</p>`).join('')}
       ${/^https?:\/\//i.test(link || '') ? `<p class="admin-record__body"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open source page</a></p>` : ''}
@@ -162,7 +172,7 @@ function itemCard(r, all) {
       <p class="admin-record__meta">Search words: ${escapeHtml(photoPrompt(r))}</p>
       <p class="admin-record__meta">Right-click a picture, choose "Copy image address", paste it here:</p>
       <input type="url" placeholder="https://…" aria-label="Image address"> <button type="button" data-paste="${r.id}">Preview</button>
-      <div>${r.image ? `<img src="${escapeHtml(r.image)}" alt="" width="200" referrerpolicy="no-referrer">` : ''}</div>
+      <div></div>
     </details></div>
     <div class="admin-record__actions"><button type="button" data-edit="${r.id}">Edit</button><button type="button" data-delete="${r.id}" class="is-danger">Delete</button>${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
 }
@@ -176,7 +186,7 @@ function previewPhoto(box, image, save) {
   img.src = image;
   use.onclick = async () => {
     use.disabled = true;
-    try { await save(); use.textContent = 'Saved'; }
+    try { await save(); use.textContent = 'Saved'; await loadRecords(); }
     catch (error) { use.textContent = error.message; use.disabled = false; }
   };
 }
@@ -229,7 +239,7 @@ function recordCard(record, kind) {
     <div class="admin-record__main">
       <div class="admin-record__top"><h2>${escapeHtml(title || 'Untitled')}</h2><span class="admin-record__status admin-record__status--${escapeHtml(record.status)}">${escapeHtml(record.status)}</span></div>
       <p class="admin-record__meta">${escapeHtml(details)}</p>
-      ${record.photo_url || record.image ? `<img src="${escapeHtml(record.photo_url || record.image)}" alt="Submitted picture" style="max-width:220px;width:100%;border-radius:12px">` : maker && canReview ? '<p class="admin-record__warning">No photo was sent with this application.</p>' : ''}
+      ${!maker ? `<div data-frame="${id}"></div>` : record.photo_url ? `<img src="${escapeHtml(record.photo_url)}" alt="Submitted picture" style="max-width:220px;width:100%;border-radius:12px">` : canReview ? '<p class="admin-record__warning">No photo was sent with this application.</p>' : ''}
       ${body ? `<p class="admin-record__body">${escapeHtml(body)}</p>` : ''}
       <details><summary>View all details</summary>${Object.entries(record)
         .filter(([k, v]) => v && !['id', 'user_id', 'photo_url', 'photo_path', 'image'].includes(k))
@@ -242,7 +252,19 @@ function recordCard(record, kind) {
   </article>`;
 }
 
+// The list keeps its height while it reloads, so the page does not jump to the footer.
 async function loadRecords() {
+  const list = document.getElementById('admin-records');
+  const y = window.scrollY;
+  list.style.minHeight = `${list.offsetHeight}px`;
+  try { await fillRecords(); }
+  finally {
+    list.style.minHeight = '';
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }
+}
+
+async function fillRecords() {
   const root = document.getElementById('admin-records');
   const message = document.getElementById('admin-message');
   markAccess(document.querySelector('.admin-page'));
@@ -284,13 +306,15 @@ async function loadRecords() {
     const path = !isMaker ? '/api/admin/submissions' : '/api/admin/impactmakers';
     const key = !isMaker ? 'submissions' : 'impactmakers';
     const data = await request(`${path}?status=${encodeURIComponent(state.status)}`);
-    const opportunityTypes = ['fellowship', 'grant', 'internship', 'job', 'scholarship'];
     let records = data[key] || [];
-    if (!isMaker) {
-    }
     root.innerHTML = records.length
       ? records.map((record) => recordCard(record, isMaker ? 'impactmakers' : 'listings')).join('')
       : '<p class="admin-page__empty">No records in this view.</p>';
+    if (!isMaker) root.querySelectorAll('[data-frame]').forEach((box) => {
+      const record = records.find((r) => r.id === Number(box.dataset.frame));
+      framingBox(box, record, kindOf(record.type),
+        (image) => request(path, { method: 'PATCH', body: JSON.stringify({ id: record.id, image }) }));
+    });
   } catch (error) {
     root.innerHTML = '<p class="admin-page__empty">Could not load records.</p>';
     message.textContent = error.message;
@@ -333,6 +357,7 @@ export async function initAdminDashboard() {
   state.section = (await loadAccess()) || state.section;
   root.querySelectorAll('[data-section]').forEach((b) => b.classList.toggle('is-active', b.dataset.section === state.section));
   await loadRecords();
+  document.getElementById('admin-recovery').addEventListener('click', setRecoveryPin);
   root.addEventListener('click', async (event) => {
     const tab = event.target.closest('[data-section]');
     if (tab) {

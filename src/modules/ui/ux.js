@@ -62,24 +62,27 @@ new MutationObserver(() => {
 const realAlert = window.alert.bind(window);
 window.alert = (message) => realAlert(friendly(String(message)));
 
-// Stay signed in between visits, but not after a week away.
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+// Someone who has never signed in on this device is welcomed once per visit.
+function welcome() {
+  if (localStorage.getItem('ni-had-account') || sessionStorage.getItem('ni-welcomed') || location.pathname === '/login.html') return;
+  sessionStorage.setItem('ni-welcomed', '1');
+  const box = Object.assign(document.createElement('div'), { className: 'ux-toast ux-toast--welcome', role: 'status' });
+  box.innerHTML = '<span>Welcome to NearImpact Nigeria. Kindly <a href="/login.html?mode=register">create an account</a> or <a href="/login.html">log in</a> to have access to everything here.</span><button type="button" aria-label="Close">×</button>';
+  box.querySelector('button').onclick = () => box.remove();
+  document.body.append(box);
+  setTimeout(() => box.remove(), 12000);
+}
+
+// People stay signed in until they log out.
 supabase?.auth.onAuthStateChange((event, session) => {
   if (!['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) return;
   const was = localStorage.getItem('ni-signed-in') === '1';
   if (session) {
-    const last = Number(localStorage.getItem('ni-last-seen'));
-    if (event === 'INITIAL_SESSION' && last && Date.now() - last > WEEK) {
-      localStorage.removeItem('ni-last-seen');
-      setTimeout(() => supabase.auth.signOut());
-      return;
-    }
-    localStorage.setItem('ni-last-seen', String(Date.now()));
+    localStorage.setItem('ni-had-account', '1');
     localStorage.setItem('ni-signed-in', '1');
     if (!was) announce("You have signed in. You're now viewing NearImpact as a registered user.");
   } else if (was) {
     localStorage.removeItem('ni-signed-in');
-    localStorage.removeItem('ni-last-seen');
     announce("You have signed out. You're now viewing NearImpact as a guest.");
-  }
+  } else if (event === 'INITIAL_SESSION') welcome();
 });

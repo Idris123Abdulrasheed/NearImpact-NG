@@ -2,6 +2,7 @@ import { shrinkImage } from './ui/shrink-image.js';
 import { dismissable } from './ui/dismissable.js';
 // One simple form that edits any dashboard record.
 import { supabase } from './supabase.js';
+import { STATE_LGAS } from './data/state-lgas.js';
 import { escapeHtml } from './ui/escape-html.js';
 
 // [column, label, input type]
@@ -14,13 +15,14 @@ const FORMS = {
   activity: [['title', 'Title'], ['description', 'Description', 'textarea'], ['image', 'Main picture', 'image'], ['hours', 'Impact hours spent (total)', 'number']],
   impactmaker_profiles: [['full_name', 'Name'], ['role', 'Role'], ['organisation', 'Organisation'], ['location', 'Location'], ['bio', 'Bio', 'textarea'], ['position', 'Display order (1 shows first)', 'number'], ['status', 'Status', 'status']],
   projects: [['title', 'Title'], ['organisation', 'Organisation'], ['state', 'State'], ['lga', 'LGA'], ['description', 'Description', 'textarea'], ['benefits', 'Benefits']],
-  opportunities: [['title', 'Title'], ['organisation', 'Organisation'], ['location', 'Location'], ['reward', 'Benefit'], ['closes_on', 'Closes on', 'date'], ['description', 'Description', 'textarea'], ['apply_url', 'Apply link']],
+  opportunities: [['title', 'Title'], ['organisation', 'Organisation'], ['location', 'Location'], ['state', 'State or International', 'state'], ['reward', 'Benefit'], ['closes_on', 'Closes on', 'date'], ['description', 'Description', 'textarea'], ['apply_url', 'Apply link']],
 };
 const isContent = (kind) => ['faq', 'partner', 'story', 'team', 'media', 'activity'].includes(kind);
 
 function field([key, label, type = 'text'], value, activities = []) {
   const v = escapeHtml(String(value ?? ''));
   const input = type === 'activity' ? `<select name="${key}"><option value="">None</option>${activities.map((a) => `<option value="${a.id}"${String(a.id) === String(value) ? ' selected' : ''}>${escapeHtml(a.data.title)}</option>`).join('')}</select>`
+    : type === 'state' ? `<select name="${key}"><option value="">Not set</option>${['International', ...Object.keys(STATE_LGAS)].map((s) => `<option${s === value ? ' selected' : ''}>${s}</option>`).join('')}</select>`
     : type === 'textarea' ? `<textarea name="${key}" rows="5">${v}</textarea>`
     : type === 'status' ? `<select name="${key}">${['pending', 'approved', 'rejected'].map((s) => `<option${s === value ? ' selected' : ''}>${s}</option>`).join('')}</select>`
     : type === 'image' ? `<input type="url" name="${key}" value="${v}" placeholder="Paste a link, or upload below"><input type="file" accept="image/png,image/jpeg,image/webp" data-for="${key}">`

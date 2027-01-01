@@ -1,0 +1,5 @@
+.card-preview{max-width:320px;margin:0 auto 12px;text-align:left;white-space:normal}
+.card-preview__tools,.card-preview__note{max-width:320px;margin:0 auto 12px;text-align:left}
+.card-preview__tools label{display:block;margin:8px 0}
+.card-preview__tools label[hidden]{display:none}
+.card-preview__tools input[type=range]{display:block;width:100%}

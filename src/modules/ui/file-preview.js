@@ -1,4 +1,5 @@
 // Shows what was picked in any file box, on every page.
+import { UNREADABLE } from './shrink-image.js';
 document.addEventListener('change', (event) => {
   const input = event.target;
   if (input.type !== 'file') return;
@@ -11,6 +12,10 @@ document.addEventListener('change', (event) => {
   img.alt = 'Preview of the chosen picture';
   img.src = URL.createObjectURL(file);
   img.onload = () => URL.revokeObjectURL(img.src);
+  img.onerror = () => { // say so now, not after the form is sent
+    box.textContent = UNREADABLE;
+    input.value = '';
+  };
   box.append(img);
   input.after(box);
 });

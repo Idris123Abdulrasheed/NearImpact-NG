@@ -3,6 +3,7 @@ import "../styles/project-list-controls.css";
 import { icon } from "../data/icons.js";
 import { getTypeMeta } from "../data/type-meta.js";
 import { escapeHtml } from "./escape-html.js";
+import { frameStyle } from "./frame.js";
 // ONE project card shared by the homepage list and the all-projects
 // page. DEVELOPERS NOTE at the bottom.
 
@@ -16,14 +17,14 @@ export function projectDetailUrl(id) {
 export function renderProjectCard(project, { selected = false } = {}) {
   const meta = getTypeMeta(project.types.includes(activeType()) ? activeType() : project.types[0]);
   // "Eti-Osa, Lagos": the state tells visitors where an unfamiliar LGA is.
-  const placeLabel = `${escapeHtml(project.lga)}, ${escapeHtml(project.state)}`;
+  const placeLabel = [...new Set([project.lga, project.state].filter(Boolean))].map(escapeHtml).join(", ");
   const distanceMarkup =
     typeof project.distanceKm === "number"
       ? `<span class="project-list__card-distance">${project.distanceKm.toFixed(1)} km</span>`
       : "";
 
   const imageMarkup = project.image
-    ? `<img class="project-list__card-illustration" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" loading="lazy">`
+    ? `<img class="project-list__card-illustration" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" loading="lazy"${frameStyle(project.image)}>`
     : `<span class="project-list__card-image-icon" aria-hidden="true">${icon(meta.icon)}</span>`;
 
   const id = escapeHtml(project.id);

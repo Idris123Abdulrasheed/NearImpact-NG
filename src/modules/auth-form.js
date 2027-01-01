@@ -150,11 +150,6 @@ export function renderAuthForm({ titleId = "auth-form-title", headingTag = "h1" 
         })}
 
         <div class="auth-form__options" data-modes="login">
-          <label class="auth-form__remember">
-            <input type="checkbox" name="remember" />
-            <span class="auth-form__check" aria-hidden="true"></span>
-            <span>Remember me</span>
-          </label>
           <button type="button" class="auth-form__link" data-go="forgot">Forgot password?</button>
         </div>
 
@@ -328,7 +323,7 @@ async function handleSubmit(e, root) {
   const stop = showBusy(submitBtn, mode === "register" ? "Creating account…" : "Logging in…");
   try {
     if (mode === "register") await register(value("name").trim(), email, value("role"), password, { phone, state: value("state"), organisation: value("organisation").trim() });
-    else await login(email, password, form.elements.namedItem("remember").checked);
+    else await login(email, password);
     form.reset();
     // Nothing else to do here: login-page.js sees the new user through
     // auth.js's subscribe() and redirects.
@@ -441,9 +436,7 @@ export function initAuthForm(root) {
   .auth-form__field         One labelled input or select.
   .auth-form__password-wrap Positioning wrapper for input + monkey.
   .auth-form__hint          "At least 8 characters." (register only).
-  .auth-form__options       Row with Remember me (left) and Forgot password (right).
-  .auth-form__remember      The Remember me label (checkbox + box + text).
-  .auth-form__check         The drawn checkbox; shows the checkmark when ticked.
+  .auth-form__options       Row holding Forgot password.
   .auth-form__link          Text-style button used for mode switches.
   .auth-form__link--strong  Bolder variant (Create Account, Log In).
   .auth-form__error         Red error message.

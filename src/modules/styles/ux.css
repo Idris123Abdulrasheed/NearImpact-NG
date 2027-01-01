@@ -4,10 +4,10 @@
 .ux-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;display:flex;gap:12px;align-items:center;width:min(28rem,90vw);padding:14px 18px;border-radius:14px;background:var(--canopy);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .ux-toast button{margin-left:auto;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
 .ux-review,.ux-wait{box-sizing:border-box;width:min(30rem,92vw);max-height:85vh;padding:2rem 1.5rem 1.5rem;border:0;border-radius:20px;background:var(--white);color:var(--ink);text-align:center}
-.ux-review div{text-align:left;overflow-wrap:anywhere;white-space:pre-line}
+.ux-review__rows{text-align:left;overflow-wrap:anywhere;white-space:pre-line}
 .ux-review::backdrop,.ux-wait::backdrop{background:rgba(0,0,0,.55)}
-.ux-review button,.ux-wait button{margin:6px;padding:.8rem 1.6rem;border:1px solid var(--canopy);border-radius:999px;background:var(--canopy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.ux-review button[data-edit],.ux-wait button[data-other]{background:transparent;color:var(--canopy)}
+.ux-review>button,.ux-review form>button,.ux-wait button{margin:6px;padding:.8rem 1.6rem;border:1px solid var(--canopy);border-radius:999px;background:var(--canopy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ux-review>button[data-edit],.ux-wait button[data-other]{background:transparent;color:var(--canopy)}
 /* Impactmaker cards: gentle corners, goal tag on the picture, name underneath */
 body .impactmakers-page__card{position:relative;border-radius:14px;overflow:hidden;padding:0 0 4px}
 body .impactmakers-page__photo{position:relative;border-radius:0;width:100%;aspect-ratio:1;height:auto;margin:0}
@@ -36,3 +36,4 @@ body dialog{overflow-wrap:anywhere}
 .pw-field{display:flex!important}
 .pw-field input{flex:1;margin:0!important}
 .pw-field .password-toggle{position:absolute!important;top:0!important;bottom:0!important;right:8px!important;margin:auto 0!important;transform:none!important;width:36px;height:36px;display:grid;place-items:center;padding:0!important;line-height:1}
+.ux-toast--welcome a{color:#fff;font-weight:700;text-decoration:underline}

@@ -1,4 +1,5 @@
 import { requireAdmin } from '../../lib/api-auth.js';
+import { createServiceClient } from '../../lib/supabase.js';
 
 export default async function handler(req, res) {
   const auth = await requireAdmin(req);
@@ -6,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const status = typeof req.query.status === 'string' ? req.query.status : 'pending';
     if (!['pending', 'approved', 'rejected', 'all'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
-    let query = auth.client.from('listing_submissions').select('id,user_id,type,title,organisation,state,lga,description,sdgs,benefits,deadline,apply_url,contact_email,contact_phone,status,review_note,created_at').order('created_at', { ascending: false }).limit(100);
+    let query = auth.client.from('listing_submissions').select('id,user_id,type,title,organisation,state,lga,description,sdgs,benefits,deadline,apply_url,contact_email,contact_phone,status,review_note,image,created_at').order('created_at', { ascending: false }).limit(100);
     if (status !== 'all') query = query.eq('status', status);
     const { data, error } = await query;
     if (error) {
@@ -19,6 +20,18 @@ export default async function handler(req, res) {
     const id = Number(req.body?.id);
     const decision = req.body?.decision;
     const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 500) : null;
+    // Position the picture before approving: same picture, only the framing after "#" may change.
+    if (Number.isInteger(id) && id > 0 && !decision && typeof req.body?.image === 'string') {
+      const service = createServiceClient().from('listing_submissions');
+      const { data: row } = await service.select('image').eq('id', id).eq('status', 'pending').maybeSingle();
+      const { image } = req.body;
+      if (!row?.image || image.split('#')[0] !== row.image.split('#')[0] || !/^[^#]*(#fill=\d{1,3},\d{1,3})?$/.test(image)) {
+        return res.status(400).json({ error: 'Could not adjust this picture' });
+      }
+      const { error } = await createServiceClient().from('listing_submissions').update({ image }).eq('id', id);
+      if (error) return res.status(500).json({ error: 'Could not save' });
+      return res.status(200).json({ ok: true });
+    }
     if (!Number.isInteger(id) || id < 1 || !['approved', 'rejected'].includes(decision)) return res.status(400).json({ error: 'Invalid review request' });
     const { data, error } = await auth.client.rpc('admin_review_listing_submission', {
       p_submission_id: id,

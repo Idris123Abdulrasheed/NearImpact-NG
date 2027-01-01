@@ -2,7 +2,7 @@
 import { dismissable } from './dismissable.js';
 import { escapeHtml } from './escape-html.js';
 
-export function reviewBeforeSend(form) {
+export function reviewBeforeSend(form, preview) {
   let confirmed = false;
   form.addEventListener('submit', (event) => {
     if (confirmed) { confirmed = false; return; }
@@ -17,7 +17,7 @@ export function reviewBeforeSend(form) {
       }).join('');
     const dialog = document.createElement('dialog');
     dialog.className = 'ux-review';
-    dialog.innerHTML = `<h2>Check before sending</h2><div>${rows}</div>
+    dialog.innerHTML = `<h2>Check before sending</h2>${preview ? `<p>This is how your card will look.</p>${preview()}` : ''}<div class="ux-review__rows">${rows}</div>
       <button type="button" data-send>Send</button> <button type="button" data-edit>Edit</button>`;
     const close = () => dialog.remove();
     dialog.querySelector('[data-edit]').onclick = close;
@@ -26,5 +26,6 @@ export function reviewBeforeSend(form) {
     dismissable(dialog, close);
     document.body.append(dialog);
     dialog.showModal();
+    dialog.scrollTop = 0; // start at the card preview, not at the buttons
   }, true);
 }

@@ -37,7 +37,7 @@ mountDocPage({
       id: "cookies",
       heading: "Cookies",
       paragraphs: [
-        "When you log in we set one cookie, <code>ni_session</code>, to keep you signed in. It is not readable by scripts on the page and is only sent to our own site. If you tick Remember me (or have just created an account) it lasts 30 days; otherwise it ends when you close your browser. You can also sign out at any time.",
+        "When you log in, your browser keeps a sign-in token in its local storage so that you stay signed in until you log out. Log out when you are using a shared device.",
         "We do not currently use advertising or analytics cookies. If that changes, we will update this page first.",
       ],
     },

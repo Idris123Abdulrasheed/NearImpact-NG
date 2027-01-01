@@ -83,7 +83,10 @@ async function handleList(req, res) {
       .select(LIST_COLUMNS, { count: "exact" })
       .eq("status", "approved");
     if (type) query = query.eq("type", type);
-    if (state) query = query.eq("state", state);
+    if (state === "International") {
+      const words = ["international", "global", "worldwide", "abroad", "africa"];
+      query = query.or(["state.eq.International", ...words.map((w) => `location.ilike.%${w}%`)].join(","));
+    } else if (state) query = query.eq("state", state);
     if (sdg) query = query.contains("sdgs", [sdg]);
     const today = new Date().toISOString().slice(0, 10);
     if (status === "open") query = query.or(`closes_on.is.null,closes_on.gte.${today}`);

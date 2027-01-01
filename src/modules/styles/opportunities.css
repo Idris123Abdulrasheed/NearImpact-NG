@@ -234,11 +234,13 @@
 /* Picture as a banner across the top of the card */
 .opportunities__thumb:has(img){float:none;display:block;width:auto;height:130px;margin:-18px -20px 14px;border-radius:10px 10px 0 0}
 
-/* Equal-height cards with the text over the picture */
-.opportunities__card--cover{position:relative;display:flex;align-items:flex-end;height:250px;overflow:hidden;background:linear-gradient(135deg,#3b6954,#243d37);color:#fff}
-.opportunities__card--cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.opportunities__card--cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.88) 65%)}
-.opportunities__card--cover .opportunities__card-content{position:relative;z-index:1;width:100%;min-width:0}
+/* Whole picture on top, text below it */
+.opportunities__card--cover{display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;padding:0;overflow:hidden;color:#fff}
+.opportunities__card--cover>img{flex:none;display:block;width:100%;height:180px;object-fit:contain;background:rgba(0,0,0,.22)}
+.opportunities__tags{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;margin-bottom:8px}
+.opportunities__tags>*{flex:none;margin:0}
+.opportunities__sdg{padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:700;color:#fff}
+.opportunities__card--cover .opportunities__card-content{box-sizing:border-box;width:100%;min-width:0;margin-top:auto;padding:14px 18px 16px}
 .opportunities__card--cover h3,.opportunities__card--cover p,.opportunities__card--cover strong,.opportunities__card--cover .opportunities__card-title{color:#fff;text-shadow:0 1px 3px #000}
 .opportunities__card--cover h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
 .opportunities__card--cover p{font-size:13px;margin:0 0 8px}
