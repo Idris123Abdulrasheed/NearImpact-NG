@@ -244,7 +244,7 @@ The master gives each admin: projects, opportunities, content, impactmakers, sub
 3. **Sort:** the title decides the type (internship, scholarship, grant, training, fellowship, job). Others are skipped.
 4. **Skip:** links already listed or in the Trash, and closed deadlines.
 5. **Enrich:** `scripts/read-page.mjs` reads the deadline and share picture from the article.
-6. **Save:** items arrive as `pending`. With direct publishing on (master only, off by default), items with a picture and a future deadline publish at once.
+6. **Save:** items arrive as `pending`. Nothing publishes by itself (`024_remove_direct_publishing.sql` removed the old switch).
 7. **Review:** Dashboard > All opportunities > check dates, eligibility and the official link, then approve or reject.
 8. **Log:** Dashboard > Auto collection, or the run on GitHub. `FAILED` means that site did not answer; the others still run.
 
@@ -272,7 +272,7 @@ New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
 - An unfinished listing (words and picture) is kept on the device; a sent one is offered again for 15 minutes.
 
 ## Cards, pictures and tags
-- `ui/frame.js`: a card fills its box with the picture. Admins drag or enlarge it on the card preview; the choice is kept at the end of the picture address (`#pos=x,y,zoom` or `#whole`).
+- `ui/frame.js`: a card fills its box with the picture. Admins drag or enlarge it on the card preview; the choice is kept at the end of the picture address (`#pos=x,y,zoom`). Opportunity and project cards share one shape.
 - `ui/card-preview.js`: the one preview used by the listing form, "Review your listing" and the dashboard.
 - `022_sdg_tags_recovery_pin.sql`: the database adds SDG tags to untagged projects and opportunities.
 - International opportunities: State = `International`, or a location naming international, global, worldwide, abroad or Africa.

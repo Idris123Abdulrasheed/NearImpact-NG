@@ -1,4 +1,6 @@
 import "../styles/opportunities.css";
+import "../styles/projects.css";
+import "../styles/project-list-controls.css";
 import { icon } from "../data/icons.js";
 import { getTypeMeta } from "../data/type-meta.js";
 import { escapeHtml } from "./escape-html.js";
@@ -35,33 +37,41 @@ export function detailUrl(kind, id) {
 export function renderOpportunityCard(opp) {
   const meta = getTypeMeta(opp.type);
   const url = detailUrl("opportunity", opp.id);
+  const place = escapeHtml(opp.location || (opp.state === "International" ? "International" : "Nigeria"));
+  const title = escapeHtml(opp.title);
+  // Only the essentials: the reward, organisation and the rest are on the detail page.
+  const tags = (opp.sdgs || []).slice(0, 2).map((n) => `<span>SDG ${escapeHtml(String(n))}</span>`).join("");
+  const picture = opp.image
+    ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"${frameStyle(opp.image)}>`
+    : `<span class="project-list__card-image-icon" aria-hidden="true">${icon(meta.icon)}</span>`;
 
   return `
-    <article class="opportunities__card opportunities__card--cover">
-      ${opp.image ? `<img src="${escapeHtml(opp.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"${frameStyle(opp.image)}>` : ""}
-      <div class="opportunities__card-content">
-        <div class="opportunities__tags">
-          <span class="opportunities__badge opportunities__badge--${escapeHtml(opp.type)}">${escapeHtml(meta.label)}</span>
-          ${(opp.sdgs || []).slice(0, 2).map((n) => `<span class="opportunities__sdg">SDG ${escapeHtml(String(n))}</span>`).join("")}
+    <article class="project-list__card project-list__card--opportunity">
+      <div class="project-list__card-image project-list__card-image--${meta.img} project-list__card-cover">
+        ${picture}
+        <span class="project-list__card-type project-list__card-type--${meta.badge}">${escapeHtml(meta.label)}</span>
+        <div class="project-list__card-overlay">
+          <div class="project-list__card-meta">${icon("pin")}<span class="project-list__card-place" title="${place}">${place}</span></div>
+          <h3 title="${title}"><a href="${url}">${title}</a></h3>
         </div>
-        <h3><a class="opportunities__card-title" href="${url}">${escapeHtml(opp.title)}</a></h3>
-        <p>${escapeHtml(opp.location || (opp.state === "International" ? "International" : "Nigeria"))} · ${escapeHtml(formatClosing(opp.closesOn))}</p>
-        <div class="opportunities__card-footer"><strong>${escapeHtml(opp.reward || "")}</strong><a href="${url}">View</a></div>
+      </div>
+      <div class="project-list__card-content">
+        <div class="project-list__card-footer">
+          <div class="project-list__card-sdg-tags" aria-label="Sustainable Development Goals">${tags}</div>
+          <div class="project-list__card-volunteers">${escapeHtml(formatClosing(opp.closesOn))}</div>
+        </div>
+        <a class="project-list__view-btn" href="${url}">View</a>
       </div>
     </article>
   `;
 }
-
-
-
-
 
 /*
   ▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣DEVELOPERS NOTE▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣
   ▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣DEVELOPERS NOTE▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣
 
   ARCHITECTURE OVERVIEW:
-  Your card design, unchanged, moved out of opportunities.js so the
+  One card, shaped like the project card, shared so the
   landing preview and the all-opportunities page render the exact same
   markup (DRY: change the card once, both places update). It imports
   opportunities.css itself, so any page using the card gets the card

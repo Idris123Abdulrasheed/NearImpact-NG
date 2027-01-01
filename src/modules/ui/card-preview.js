@@ -31,15 +31,12 @@ export function framingBox(box, record, kind, save) {
   card.classList.add('card-preview--edit');
   box.insertAdjacentHTML('beforeend', `<div class="card-preview__tools">
     <p>Drag the picture on the card to move it.</p>
-    <label>Enlarge <input type="range" min="100" max="300" step="5"></label>
-    <label><input type="checkbox"> Show the whole picture</label>
+    <input type="range" min="100" max="300" step="5" aria-label="Make the picture bigger">
     <p role="status"></p></div>`);
   const slider = box.querySelector('input[type="range"]');
-  const whole = box.querySelector('input[type="checkbox"]');
   const note = box.querySelector('[role="status"]');
   const frame = readFrame(record.image);
   slider.value = frame.zoom;
-  whole.checked = frame.whole;
   const img = () => card.querySelector('img');
   const address = () => writeFrame(record.image, frame);
   const show = () => img()?.setAttribute('style', frameCss(address()));
@@ -54,7 +51,7 @@ export function framingBox(box, record, kind, save) {
   let last = null;
   card.addEventListener('dragstart', (event) => event.preventDefault());
   card.addEventListener('pointerdown', (event) => {
-    if (!img() || frame.whole) return;
+    if (!img()) return;
     last = [event.clientX, event.clientY];
     card.setPointerCapture(event.pointerId);
   });
@@ -72,7 +69,6 @@ export function framingBox(box, record, kind, save) {
   const drop = () => { if (last) { last = null; store(); } };
   card.addEventListener('pointerup', drop);
   card.addEventListener('pointercancel', drop);
-  slider.addEventListener('input', () => { frame.zoom = Number(slider.value); frame.whole = false; whole.checked = false; show(); });
+  slider.addEventListener('input', () => { frame.zoom = Number(slider.value); show(); });
   slider.addEventListener('change', store);
-  whole.addEventListener('change', () => { frame.whole = whole.checked; show(); store(); });
 }

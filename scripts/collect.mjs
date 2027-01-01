@@ -21,10 +21,9 @@ const typeOf = (t) => [['intern', 'internship'], ['scholar', 'scholarship'], ['g
 
 const agent = { 'user-agent': 'NearImpactBot/1.0 (+https://near-impact-ng.vercel.app)' };
 const get = (url) => fetch(url, { signal: AbortSignal.timeout(20000), headers: agent });
-const { data: settings } = await db.from('collector_settings').select('auto_publish').eq('id', 1).maybeSingle();
 const today = new Date().toISOString().slice(0, 10);
 const lines = [];
-let added = 0, published = 0, broken = 0;
+let added = 0, broken = 0;
 const expired = await db.rpc('remove_expired');
 lines.push(expired.error ? `Expired clean-up failed: ${expired.error.message}` : `${expired.data} expired item(s) moved to Trash.`);
 for (const [name, url] of SOURCES) {
@@ -46,15 +45,13 @@ for (const [name, url] of SOURCES) {
       const closes = findDeadline(clean(item) + ' ' + clean(html));
       if (closes && closes < today) continue; // already closed
       const image = findImage(html);
-      // Direct publishing needs the switch on AND both a picture and a deadline.
-      const live = Boolean(settings?.auto_publish && image && closes);
       const { error } = await db.from('opportunities').insert({
-        title, type, organisation: name, status: live ? 'approved' : 'pending', closes_on: closes, image, source_url: link, apply_url: link,
+        title, type, organisation: name, status: 'pending', closes_on: closes, image, source_url: link, apply_url: link,
         description: tag(item, 'description').slice(0, 300),
         source_note: 'Collected automatically. Confirm the deadline, eligibility and official application link before approving.',
       });
       if (error) lines.push(`${title}: ${error.message}`);
-      else { added += 1; if (live) published += 1; }
+      else added += 1;
     }
     lines.push(`${name}: checked`);
   } catch (error) {
@@ -62,9 +59,9 @@ for (const [name, url] of SOURCES) {
     lines.push(`${name} FAILED: ${error.message}`);
   }
 }
-lines.push(`${added} new, ${published} published directly, ${added - published} waiting for review.`);
+lines.push(`${added} new, waiting for review.`);
 console.log(lines.join('\n'));
-const saved = await db.from('collector_runs').insert({ added, published, log: lines.join('\n').slice(0, 4000) });
+const saved = await db.from('collector_runs').insert({ added, published: 0, log: lines.join('\n').slice(0, 4000) });
 if (saved.error) console.error(`Log not saved: ${saved.error.message}`);
 // One site being down is normal; only a run where every site fails is an error.
 if (broken === SOURCES.length) process.exitCode = 1;
