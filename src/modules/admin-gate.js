@@ -1,6 +1,18 @@
 import { dismissable } from './ui/dismissable.js';
-// Asks for the admin PIN each time the dashboard is opened. The database checks it.
+// Asks for the admin PIN. The database checks it and keeps the dashboard unlocked for one hour.
 import { supabase } from './supabase.js';
+
+const UNLOCKED = 'ni-admin-unlocked';
+const ONE_HOUR = 60 * 60 * 1000; // the same hour the database allows
+
+// Coming back within the hour needs no PIN. Reloading the dashboard always asks again.
+function stillUnlocked(userId) {
+  try {
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') localStorage.removeItem(UNLOCKED);
+    const saved = JSON.parse(localStorage.getItem(UNLOCKED));
+    return saved?.user === userId && Date.now() - saved.at < ONE_HOUR;
+  } catch { return false; }
+}
 
 export async function passGate() {
   if (!supabase) return true;
@@ -8,6 +20,7 @@ export async function passGate() {
   if (!auth.session) { location.replace('/login.html'); return false; } // each device signs in once
   const { data: isAdmin } = await supabase.rpc('is_nearimpact_admin');
   if (isAdmin !== true) return true; // the dashboard shows "no access"
+  if (stillUnlocked(auth.session.user.id)) return true;
   const dialog = document.createElement('dialog');
   dialog.className = 'admin-editor';
   dialog.innerHTML = `<form><h2>Admin PIN</h2><p>First time? The PIN you type now becomes your PIN.</p>
@@ -25,6 +38,8 @@ export async function passGate() {
       event.preventDefault();
       const { data, error } = await supabase.rpc('unlock_admin', { pin: form.elements.pin.value });
       if (data !== 'ok') { form.querySelector('[role="status"]').textContent = error?.message || data; return; }
+      // only the time is kept on the device, never the PIN
+      try { localStorage.setItem(UNLOCKED, JSON.stringify({ user: auth.session.user.id, at: Date.now() })); } catch {}
       dialog.remove();
       resolve(true);
     };

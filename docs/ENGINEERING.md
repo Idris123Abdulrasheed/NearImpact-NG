@@ -268,6 +268,7 @@ New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
 
 - Senders can edit a pending listing for 15 minutes.
 - Opportunities move to Trash 2 days after closing, when the collector runs.
+- The PIN is asked again after one hour, after a dashboard reload, or after logging out.
 - Forgot PIN: use the link on the PIN screen. It asks for the 4-digit recovery PIN. If none is set it asks for the account password, and a new recovery PIN can be chosen there (`023_recovery_pin_at_forgot.sql`).
 - An unfinished listing (words and picture) is kept on the device; a sent one is offered again for 15 minutes.
 
