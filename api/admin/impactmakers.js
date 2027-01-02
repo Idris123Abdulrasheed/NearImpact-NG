@@ -48,12 +48,14 @@ export default async function handler(req, res) {
 
     const update = { status: decision };
     if (publicPhotoPath) update.photo_path = publicPhotoPath;
-    const { error: updateError } = await auth.client.from('impactmaker_profiles').update(update).eq('id', id);
-    if (updateError) {
+    // When the PIN hour has ended the database changes no row and raises no error, so ask which row changed.
+    const { data: changed, error: updateError } = await auth.client.from('impactmaker_profiles').update(update).eq('id', id).select('id');
+    if (updateError || !changed?.length) {
       if (publicPhotoPath) {
         const service = createServiceClient();
         await service.storage.from('impactmaker-public').remove([publicPhotoPath]);
       }
+      if (!updateError) return res.status(403).json({ error: 'Nothing was changed. Your PIN expired or you do not have this access. Reload the dashboard and enter your PIN.' });
       console.error('Impactmaker review update failed:', updateError);
       return res.status(500).json({ error: 'Could not update this application' });
     }
