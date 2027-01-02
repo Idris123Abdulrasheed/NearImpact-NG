@@ -3,7 +3,7 @@ Find projects, opportunities and impactmakers near you. Live: https://near-impac
 
 ## Run it
     npm install
-    copy .env.example .env.local   (then fill in your Supabase values)
+    copy .env.local.example .env.local   (then fill in your Supabase values)
     npm run dev
 
 More: [Engineering notes](ENGINEERING.md) · [Coding standards](CODING_STANDARDS.md)

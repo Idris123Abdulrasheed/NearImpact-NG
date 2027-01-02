@@ -8,13 +8,7 @@ body .project-list__card .project-list__card-content{background:var(--card-deep)
 body .project-list__card-cover::after{background:linear-gradient(transparent 25%,rgba(58, 72, 67,.55) 65%,var(--card-deep))}
 
 /* Success stories: one quiet sage surface, no borders or gradients */
-body .testimonials__single .testimonials__card{background:color-mix(in srgb,#3f7a5c 29%,var(--white));border:1px solid color-mix(in srgb,#3f7a5c 55%,var(--white));border-radius:22px;box-shadow:0 14px 32px rgba(30,60,45,.2)}
-body .testimonials__single .testimonials__quote-mark{opacity:.8}
 /* The handle stays shorter than the head; long text ends in ... */
-body .testimonials__single .testimonials__avatar{width:92px;height:92px}
-body .testimonials__single .testimonials__avatar+div{flex:1;min-width:0;height:64px;min-height:0;align-self:center;overflow:hidden;gap:2px;padding-top:0;padding-bottom:0;background:color-mix(in srgb,#4f7a66 14%,var(--white))}
-body .testimonials__single .testimonials__person strong,body .testimonials__single .testimonials__person span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-body .testimonials__single .testimonials__person strong{font-size:1.05rem}
 
 /* Map: a single quiet frame around the map itself */
 body .map__frame:not(.is-fullscreen){padding:0;overflow:hidden;background:transparent;border:1px solid color-mix(in srgb,#2b5a47 22%,var(--line));border-radius:16px;box-shadow:0 8px 24px rgba(36, 44, 40,.08)}
@@ -40,7 +34,6 @@ body header.nav,body .nav{background-color:color-mix(in srgb,var(--white) 88%,#5
 /* Impactmakers and success stories sit back a little */
 body #app>.community{background:var(--band-tint)}
 body #app>.community [class*="card"]{opacity:1;box-shadow:0 8px 20px rgba(30,60,48,.12)}
-body #app .testimonials__single .testimonials__card{background:color-mix(in srgb,#4f7a66 23%,var(--white));border-color:color-mix(in srgb,#4f7a66 40%,var(--white));box-shadow:0 12px 28px rgba(30,60,48,.16);opacity:1}
 
 /* Hero buttons, a touch quieter */
 body .hero__cta--primary,body .hero__cta--secondary{opacity:.97;box-shadow:0 6px 16px rgba(20,50,38,.18)}

@@ -25,7 +25,7 @@ async function readAll(name, page) {
   return all;
 }
 for (const table of ['profiles', 'projects', 'opportunities', 'site_content', 'impactmaker_profiles',
-  'listing_submissions', 'newsletter_subscribers', 'admin_users', 'error_logs']) {
+  'listing_submissions', 'newsletter_subscribers', 'admin_users', 'error_logs', 'trash', 'collector_runs']) {
   await readAll(table, (from) => db.from(table).select('*').range(from, from + 999));
 }
 await readAll('auth_users', async (from) => {

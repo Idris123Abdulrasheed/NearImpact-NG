@@ -1,7 +1,6 @@
 import { SDG_NIGERIA } from "./data/sdg-nigeria.js";
 import "./styles/sdg-detail.css";
 import { ALL_GOALS, SDG_SOURCES, getSdgById, goalUrl } from "./data/sdg-data.js";
-import { PROJECTS } from "./data/projects.js";
 import { getTypeMeta } from "./data/type-meta.js";
 import { icon } from "./data/icons.js";
 import { escapeHtml } from "./ui/escape-html.js";
@@ -100,25 +99,35 @@ function sourcesHtml() {
     </footer>`;
 }
 
-// ③ RENDERING — PROJECTS (mock data for now):
-function projectsHtml(goal) {
-  const matches = PROJECTS.filter((p) => Array.isArray(p.sdgs) && p.sdgs.includes(goal.id));
-  if (matches.length === 0) {
-    return `<p class="sdg-detail__empty">No NearImpact projects are tagged with this goal yet. <a href="/list-project.html">List one</a>.</p>`;
-  }
-  return `
-    <div class="sdg-detail__links">
-      ${matches
-        .map(
-          (p) => `
-        <a class="sdg-detail__link-card" href="/#discover">
+// ③ PROJECTS (loaded from the API after the page is drawn):
+function projectsHtml() {
+  return `<div id="sdg-projects"><p class="sdg-detail__empty">Loading projects…</p></div>`;
+}
+
+async function loadProjects(goal) {
+  const box = document.getElementById("sdg-projects");
+  if (!box) return;
+  try {
+    const res = await fetch(`/api/projects?sdg=${encodeURIComponent(goal.id)}&pageSize=6`);
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    const { items, total } = await res.json();
+    if (!items.length) {
+      box.innerHTML = `<p class="sdg-detail__empty">No NearImpact projects are tagged with this goal yet. <a href="/list-project.html">List one</a>.</p>`;
+      return;
+    }
+    box.innerHTML = `<div class="sdg-detail__links">${items
+      .map((p) => `
+        <a class="sdg-detail__link-card" href="/detail.html?type=project&id=${encodeURIComponent(p.id)}">
           <span class="sdg-detail__badge">${escapeHtml(getTypeMeta(p.types[0]).label)}</span>
           <strong>${escapeHtml(p.name)}</strong>
           <span>${escapeHtml(p.orgName)} · ${escapeHtml(p.lga)}, ${escapeHtml(p.state)}</span>
-        </a>`
-        )
-        .join("")}
-    </div>`;
+        </a>`)
+      .join("")}</div>
+      ${total > items.length ? `<a class="sdg-detail__more" href="/all-projects.html?sdg=${goal.id}">See all ${total} projects</a>` : ""}`;
+  } catch (err) {
+    console.error("SDG projects failed:", err);
+    box.innerHTML = `<p class="sdg-detail__empty">Could not load projects. Try again later.</p>`;
+  }
 }
 
 // ④ RENDERING — GOALS 1-17:
@@ -156,7 +165,7 @@ function renderGoal(goal) {
 
       <section class="sdg-detail__section">
         <h2>Projects linked to this goal</h2>
-        ${projectsHtml(goal)}
+        ${projectsHtml()}
       </section>
 
       <section class="sdg-detail__section">
@@ -262,6 +271,7 @@ async function loadOpportunities(goal) {
 // ⑧ INITIALIZATION:
 export function initSdgDetail(goal) {
   if (!goal || goal.id === 18) return;
+  loadProjects(goal);
   loadOpportunities(getSdgById(goal.id));
 }
 
@@ -279,7 +289,7 @@ export function initSdgDetail(goal) {
   do") has its own renderWayForward() because its content is a different
   shape, not a different colour.
 
-  Projects come from the mock PROJECTS array (filtered by sdgs). Opportunities
+  Projects come from GET /api/projects?sdg=N. Opportunities
   come from GET /api/opportunities?sdg=N, which the all-opportunities
   page already uses. loadOpportunities() accepts a bare array or an object
   holding opportunities/items, and reads id, title, type, location from
@@ -293,7 +303,7 @@ export function initSdgDetail(goal) {
   ① SMALL HELPERS        — list() and cardGrid() markup builders.
   ② SHARED PIECES        — banner, breadcrumb, prev/next pager (same
                            look as the All goals button), sources.
-  ③ PROJECTS             — matching mock projects as link cards.
+  ③ PROJECTS             — projects for this goal, as link cards.
   ④ GOALS 1-17           — renderGoal().
   ⑤ GOAL 18              — renderWayForward().
   ⑥ PUBLIC RENDER        — renderSdgDetail(), with a not-found fallback.

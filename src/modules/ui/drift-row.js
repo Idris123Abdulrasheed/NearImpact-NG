@@ -139,8 +139,7 @@ export function driveRow(row, { setSelector, seconds, direction = 1, holdResumeM
   animation can't be dragged by a finger, so the row is a normal
   overflow-x: auto strip and this file moves its scrollLeft every frame.
   The browser then handles swiping and momentum natively. partners.js is
-  the first caller. testimonials.js still has its own identical copy of
-  this logic (known debt: switch it to this helper).
+  the first caller.
 
   MARKUP CONTRACT: row > track > three identical copies. The loop keeps
   scrollLeft inside the middle copy and jumps by exactly one copy's width

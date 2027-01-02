@@ -1,5 +1,6 @@
-import { checkRow } from '../../src/modules/admin-csv.js';
+import { checkRow } from '../../lib/csv-rules.js';
 import { requireAdmin } from '../../lib/api-auth.js';
+import { readAll } from '../../lib/read-all.js';
 
 export default async function handler(req, res) {
   if (!['GET', 'PATCH', 'POST'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
@@ -31,7 +32,7 @@ export default async function handler(req, res) {
   };
   const list = COLUMNS[req.query.list];
   if (list) {
-    const { data, error } = await client.from(list[0]).select(list[1]).order('id', { ascending: false }).limit(500);
+    const { data, error } = await readAll(() => client.from(list[0]).select(list[1]).order('id', { ascending: false }));
     if (error) {
       console.error('Admin list failed:', error);
       return res.status(500).json({ error: 'Could not load the list' });

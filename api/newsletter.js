@@ -31,6 +31,7 @@ export default async function handler(req, res) {
     if (error && error.code !== "23505") throw error;
     return res.status(200).json({ message: "Thanks for subscribing!" });
   } catch (err) {
+    if (err.message === "rate_limited") return res.status(429).json({ error: "Many people are subscribing now. Try again in a few minutes." });
     console.error("Newsletter signup failed:", err);
     return res.status(500).json({ error: "Subscription failed. Try again." });
   }

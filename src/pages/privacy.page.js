@@ -71,7 +71,7 @@ mountDocPage({
       heading: "Keeping your information safe",
       paragraphs: [
         "Passwords are hashed, connections to the site and database are encrypted, and our database queries are written to resist injection. No system is perfectly secure, so please use a strong, unique password.",
-        "We keep account details until you ask us to delete your account, and newsletter emails until you unsubscribe.",
+        "We keep account details until you delete your account, and newsletter emails until you unsubscribe. You can delete your account from My profile; listings already published stay on the site unless you ask us to remove them. Our backup copies may still hold your details for a while.",
       ],
     },
     {

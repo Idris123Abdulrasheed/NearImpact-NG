@@ -5,6 +5,7 @@ import { RULES } from '../modules/ui/register-checks.js';
 import { ROLES } from '../modules/auth-form.js';
 import { initProfile, profileHtml } from '../modules/profile-form.js';
 import '../modules/styles/account.css';
+import { deleteAccountHtml, initDeleteAccount } from '../modules/ui/delete-account.js';
 
 // The emailed reset link adds ?reset=1; then only the password card is shown.
 const resetting = new URLSearchParams(location.search).has('reset');
@@ -26,9 +27,9 @@ mountPage({
       <button type="submit">${resetting ? 'Reset password' : 'Change password'}</button>
       <p class="account__note" role="status"></p>
     </form>
-  </div></main>`,
+  </div>${resetting ? '' : deleteAccountHtml()}</main>`,
   onMounted: async () => {
-    if (!resetting) initProfile();
+    if (!resetting) { initProfile(); initDeleteAccount(); }
     const form = document.getElementById('reset');
     const { password, confirm } = form.elements;
     const button = form.querySelector('button[type="submit"]'); // not the show-password buttons

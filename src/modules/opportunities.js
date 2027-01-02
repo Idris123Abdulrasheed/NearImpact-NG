@@ -1,5 +1,5 @@
 import "./styles/opportunities.css";
-import { getMockOpportunities } from "./data/opportunities-mock.js";
+import { fetchOpportunities } from "./data/opportunities.js";
 import { renderOpportunityCard } from "./ui/opportunity-card.js";
 import { renderMoreLink } from "./ui/more-link.js";
 // Landing-page preview: first 4 OPEN opportunities per category, and
@@ -51,23 +51,31 @@ export function renderOpportunities() {
 const cache = new Map(); // category -> items, so re-clicking a tab is instant
 let latestRequest = 0;   // ignores a slow response if the user already switched tab
 
-// ③ DATA LOADING:
-// Local mock list, same pattern as the projects section: no network call, so
-// the homepage always shows everything. "Show More" opens the database-backed page.
-function loadCategory(category) {
+// Each tab asks for its own newest open listings, so no category looks empty by mistake.
+async function loadCategory(category) {
   const grid = document.getElementById("opp-grid");
   const showMore = document.getElementById("opp-show-more");
   if (!grid || !showMore) return;
 
   showMore.href = category === "all" ? ALL_PAGE : `${ALL_PAGE}?type=${category}`;
+  const request = ++latestRequest;
+  const status = (text) => `<p class="opportunities__status">${text}</p>`;
 
-  const items = getMockOpportunities()
-    .filter((opp) => category === "all" || opp.type === category)
-    .slice(0, PREVIEW_COUNT);
-
-  grid.innerHTML = items.length
-    ? items.map(renderOpportunityCard).join("")
-    : `<p class="opportunities__status">No opportunities in this category yet.</p>`;
+  try {
+    if (!cache.has(category)) {
+      grid.innerHTML = status("Loading opportunities…");
+      const type = category === "all" ? "" : category;
+      cache.set(category, (await fetchOpportunities({ type, status: "open", pageSize: PREVIEW_COUNT })).items);
+    }
+    if (request !== latestRequest) return;
+    const items = cache.get(category);
+    grid.innerHTML = items.length
+      ? items.map(renderOpportunityCard).join("")
+      : status("No opportunities in this category yet.");
+  } catch (error) {
+    console.error("Could not load opportunities:", error);
+    if (request === latestRequest) grid.innerHTML = status("Could not load opportunities. Tap the category to try again.");
+  }
 }
 
 // ④ INITIALIZATION:

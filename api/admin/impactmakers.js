@@ -1,17 +1,22 @@
 import { requireAdmin } from '../../lib/api-auth.js';
 import { createServiceClient } from '../../lib/supabase.js';
+import { readAll } from '../../lib/read-all.js';
 
 export default async function handler(req, res) {
   const auth = await requireAdmin(req);
   if (auth.error) return res.status(auth.status).json({ error: auth.error });
+  const { data: permitted } = await auth.client.rpc('can_manage', { s: 'impactmakers' });
+  if (permitted !== true) return res.status(403).json({ error: 'Your PIN expired or you do not have this access. Reload the dashboard and enter your PIN.' });
   if (req.method === 'GET') {
     const status = typeof req.query.status === 'string' ? req.query.status : 'pending';
     if (!['pending', 'approved', 'rejected', 'all'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
-    let query = auth.client.from('impactmaker_profiles')
+    const build = () => {
+      const query = auth.client.from('impactmaker_profiles')
       .select('id,user_id,slug,full_name,role,organisation,sdg,location,since,bio,stat_projects,stat_hours,stat_communities,skills,contributions,links,photo_path,status,created_at')
-      .order('created_at', { ascending: false }).limit(100);
-    if (status !== 'all') query = query.eq('status', status);
-    const { data, error } = await query;
+      .order('created_at', { ascending: false }).order('id');
+      return status === 'all' ? query : query.eq('status', status);
+    };
+    const { data, error } = await readAll(build);
     if (error) {
       console.error('Admin impactmakers load failed:', error);
       return res.status(500).json({ error: 'Could not load impactmaker applications' });

@@ -1,8 +1,6 @@
 import "./styles/detail.css";
 import { icon } from "./data/icons.js";
-import { PROJECTS } from "./data/projects.js";
 import { fetchOpportunity } from "./data/opportunities.js";
-import { getMockOpportunity } from "./data/opportunities-mock.js";
 import { getTypeMeta } from "./data/type-meta.js";
 import { goToAuth, isLoggedIn, subscribe } from "./auth.js";
 import { escapeHtml } from "./ui/escape-html.js";
@@ -55,36 +53,16 @@ function fromProject(p) {
 }
 
 async function loadRecord(kind, id) {
-  if (kind === "opportunity") {
-    // Database first; the mock list is the fallback while the homepage still uses it.
-    try {
-      const { item } = await fetchOpportunity(id);
-      return fromOpportunity(item);
-    } catch {
-      const item = getMockOpportunity(id);
-      return item ? fromOpportunity(item) : null;
-    }
+  const ask = { opportunity: [fetchOpportunity, fromOpportunity], project: [fetchProject, fromProject] }[kind];
+  if (!ask) return null;
+  const [fetchItem, shape] = ask;
+  try {
+    return shape((await fetchItem(id)).item);
+  } catch {
+    return null; // missing or unreachable: the page says so
   }
-  
-   if (kind === "project") {
-    // Database first; tyhe mock list is the fallback while the hompage still uses it
-    try{
-      const {item} = await fetchProject(id);
-      return fromProject(item);
-    }
-    catch {
-      let project = PROJECTS.find((p) => p.id === id);
-      if (project) {
-        const res = await fetch(`/api/projects?id=${encodeURIComponent(id)}`);
-        if (res.ok) project = { ...project, ...(await res.json()).item };
-      }
-      return project ? fromProject(project) : null;
-    }
-  }
-  return null;
 }
 
-  
 // ② RENDERING — RECORD:
 function renderParagraphs(text) {
   if (!text.trim()) return "<p>More details will be added soon.</p>";

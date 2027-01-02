@@ -16,7 +16,6 @@ import "./modules/styles/map.css";
 import "./modules/styles/opportunities.css";
 import "./modules/styles/sdgs.css";
 import "./modules/styles/community.css";
-import "./modules/styles/testimonials.css";
 import "./modules/styles/cta.css";
 import "./modules/styles/faq.css";
 import "./modules/styles/partners.css";
@@ -32,7 +31,6 @@ import { renderProjectList, initProjectList } from "./modules/project-list.js";
 import { renderOpportunities, initOpportunities } from "./modules/opportunities.js";
 import { renderSdgs } from "./modules/sdgs.js";
 import { renderCommunity, initCommunityCarousel } from "./modules/community.js";
-import { renderTestimonials, initTestimonials } from "./modules/testimonials.js";
 import { renderCta } from "./modules/cta.js";
 import { renderFaq } from "./modules/faq.js";
 import { renderPartners, initPartners } from "./modules/partners.js";
@@ -59,7 +57,6 @@ ${renderProjectList()}
 ${renderOpportunities()}
 ${renderSdgs()}
 ${renderCommunity()}
-${renderTestimonials()}
 ${renderCta()}
 ${renderFaq()}
 ${renderPartners()}
@@ -82,7 +79,6 @@ initLocationFilter();
 initProjectList();
 initOpportunities();
 initCommunityCarousel();
-initTestimonials();
 initPartners();
 initFooter();
 initImpactStats();

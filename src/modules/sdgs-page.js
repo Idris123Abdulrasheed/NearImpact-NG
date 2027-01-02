@@ -1,6 +1,5 @@
 import "./styles/sdgs-page.css";
 import { ALL_GOALS, SDGS, goalUrl } from "./data/sdg-data.js";
-import { PROJECTS } from "./data/projects.js";
 import { escapeHtml } from "./ui/escape-html.js";
 // The full "Global Goals" page: a cover banner, a short intro with four
 // headline numbers, then a designed grid of every goal. See the
@@ -17,10 +16,6 @@ const AGENDA_END = 2030;
 const TARGETS_PER_GOAL = [7, 8, 13, 10, 9, 8, 5, 12, 8, 10, 10, 11, 5, 10, 12, 12, 19];
 
 // ② HELPERS:
-function projectCount(goalId) {
-  return PROJECTS.filter((p) => Array.isArray(p.sdgs) && p.sdgs.includes(goalId)).length;
-}
-
 // How far through the 2015-2030 agenda we are, computed from today's date
 // so the bar and the "years left" text never need a manual update.
 function agendaProgress(year = new Date().getFullYear()) {
@@ -93,22 +88,27 @@ function statsHtml() {
 // ⑤ RENDERING — TILES AND PAGE:
 function tileHtml(goal) {
   const isLast = goal.id === 18;
-  const count = projectCount(goal.id);
-  const meta = isLast
-    ? "What can I do?"
-    : count > 0
-      ? `${count} project${count === 1 ? "" : "s"} on NearImpact`
-      : "Opportunities and facts";
+  const meta = isLast ? "What can I do?" : "Opportunities and facts";
   return `
     <a class="sdgs-page__tile" href="${goalUrl(goal.id)}"
        style="--sdg-color:color-mix(in srgb, ${goal.color} 80%, #848e89)">
       <img class="sdgs-page__tile-image" src="/sdgs/sdg${goal.id}.png" alt="SDG ${goal.id} - ${escapeHtml(goal.name)}" loading="lazy">
       <span class="sdgs-page__tile-body">
         <strong title="${escapeHtml(goal.tagline)}">${escapeHtml(goal.tagline)}</strong>
-        <span>${escapeHtml(meta)}</span>
+        <span data-goal="${goal.id}">${escapeHtml(meta)}</span>
       </span>
     </a>
   `;
+}
+
+// Project numbers arrive after the page is already on screen.
+export async function initSdgsPage() {
+  const { PROJECTS } = await import("./data/projects.js");
+  document.querySelectorAll(".sdgs-page__tile [data-goal]").forEach((el) => {
+    const id = Number(el.dataset.goal);
+    const count = PROJECTS.filter((p) => p.sdgs?.includes(id)).length;
+    if (id !== 18 && count) el.textContent = `${count} project${count === 1 ? "" : "s"} on NearImpact`;
+  });
 }
 
 export function renderSdgsPage() {
@@ -154,7 +154,7 @@ export function renderSdgsPage() {
   The destination of the homepage "View more" link (/sdgs.html). Pure
   render, no init: tiles are plain links, so there is nothing to wire.
   Project counts come from the same mock PROJECTS array the homepage
-  uses; when projects move to the database, swap projectCount() for an
+  uses; when projects move to the database, swap the count in initSdgsPage() for an
   API call (that is the only place that needs to change).
 
   Every goal colour is passed in as an inline --sdg-color custom
@@ -184,7 +184,7 @@ export function renderSdgsPage() {
   BLOCKS DEFINITIONS:
   ① CONFIG      — the wheel image path (shared with ui/loader.js), the
                   agenda start and end years, and targets per goal.
-  ② HELPERS     — projectCount() counts projects tagged with a goal;
+  ② HELPERS     — initSdgsPage() fills in project numbers;
                   agendaProgress() returns percent done and years left.
   ③ COVER       — coverHtml() builds the full-width wordmark banner.
   ④ STATS       — statHtml() builds one card; statsHtml() assembles the

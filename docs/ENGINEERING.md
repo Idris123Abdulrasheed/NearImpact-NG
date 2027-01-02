@@ -31,8 +31,8 @@ Repo: github.com/Idris123Abdulrasheed/NearImpact-NG (branch master)
 ## SQL order
 Files are in `supabase/`. Run each in the SQL Editor, in number order.
 
-- **New database:** `RUN_THIS_IN_SUPABASE.sql` (it holds 001 to 003), then 004, 006 to 009, sign up on the site, put your email in 012 and run it, then 013 to 025.
-- **Live database:** 004 to 020 are done. 021 to 025: confirm each has been run, then update this line.
+- **New database:** `RUN_THIS_IN_SUPABASE.sql` (it holds 001 to 003), then 004, 006 to 009, sign up on the site, put your email in 012 and run it, then 013 to 026.
+- **Live database:** 004 to 020 are done. 021 to 026: confirm each has been run, then update this line.
 - 005 was run as part of 011. 005, 010 and 011 are not in the folder, so a new database keeps the demonstration listings visible until you remove them.
 - `MAKE_ME_ADMIN.sql` only restores the master admin.
 - Checked 2 January 2027: the files above run cleanly in order on a local test database with stand-ins for Supabase sign-in and storage.
@@ -67,11 +67,15 @@ One job per file, so a change in one part cannot break another. Merge files only
 Pages (`*.html`) stay in the root so their web addresses do not change. Page scripts are `src/pages/<name>.page.js`. `dist/`, `node_modules/` and `.vercel/` are created by tools and are left out here.
 
 ```
+.github/
+  workflows/
+    test.yml
 api/
   admin/
     dashboard.js
     impactmakers.js
     submissions.js
+  account.js
   impactmakers.js
   listings.js
   newsletter.js
@@ -84,6 +88,8 @@ docs/
   README.md
 lib/
   api-auth.js
+  csv-rules.js
+  read-all.js
   supabase.js
 public/
 scripts/
@@ -99,7 +105,7 @@ src/
       geo.js
       icons.js
       impactmakers.js
-      opportunities-mock.js
+      nav-links.js
       opportunities.js
       projects-api.js
       projects-query.js
@@ -117,6 +123,7 @@ src/
       card-preview.js
       complete-profile.js
       confirm-actions.js
+      delete-account.js
       dismissable.js
       drift-row.js
       edit-listing.js
@@ -140,12 +147,14 @@ src/
       signup-wait.js
       ux.js
     admin-access.js
+    admin-cards.js
     admin-collector.js
     admin-csv.js
     admin-dashboard.js
     admin-editor.js
     admin-gate.js
     admin-roles.js
+    admin-stats.js
     admin-trash.js
     all-opportunities.js
     all-projects.js
@@ -178,7 +187,6 @@ src/
     search.js
     showcase.js
     supabase.js
-    testimonials.js
     theme.js
     user-menu.js
   pages/
@@ -226,42 +234,29 @@ supabase/
   023_recovery_pin_at_forgot.sql
   024_remove_direct_publishing.sql
   025_opportunity_places.sql
+  026_spam_limits.sql
   MAKE_ME_ADMIN.sql
   RUN_THIS_IN_SUPABASE.sql
+tests/
+  rules.test.js
 ```
 Root also holds the HTML pages, `.env.local.example`, `.gitignore`, `dev-api.js`, `package.json`, `package-lock.json`, `vercel.json` and `vite.config.js`.
 
 ## Technical debt
 Updated 2 January 2027. Delete a row when it is done.
 
-### Fix first
-| # | Item | Why it matters | Fix |
-|---|---|---|---|
-| 1 | Confirm email is off | Anyone can register with an address that is not theirs | Set up custom SMTP, then switch on Confirm email and test a sign-up |
-| 2 | Testimonials are written into `testimonials.js` | If they are not real people's words, visitors are misled | Use real quotes with permission, or remove the section |
-| 3 | Backups leave out `trash` and `collector_runs` | Deleted records cannot be recovered from a backup | Add both to the list in `scripts/backup.mjs` |
-
-### Soon
-| # | Item | Why it matters |
+| Priority | Item | What to do |
 |---|---|---|
-| 4 | Home page loads only the newest 24 opportunities, from a file misleadingly named `opportunities-mock.js` | A category tab can look empty although items exist. Rename the file and fetch by type |
-| 5 | `data/projects.js` downloads every project before detail and SDG pages draw | Pages get slower as listings grow |
-| 6 | Admin lists stop at 500 records; submissions and applications at 100 | Older items become unreachable |
-| 7 | Saving a picture position on a pending submission uses the secret key without checking PIN or section | Any admin can move a pending picture |
-| 8 | Nothing in the code limits repeated newsletter or error-report requests | Open to spam |
-| 9 | No security headers in `vercel.json` | Weaker protection against framing and injected scripts |
-| 10 | No automated tests | A change can break another page unnoticed |
-
-### Later
-- Lighthouse performance 90+; shrink `public/nearimpact.svg` (about 130 KB)
-- Split the largest files (`nav.js`, `admin-dashboard.js`)
-- Remove the unused `sendError` in `lib/api-auth.js`
-- State the Node version in `package.json` (`engines`)
-- `api/admin/dashboard.js` imports from `src/`; move the shared CSV checks to `lib/`
-- People can only ask by message to have an account deleted; add a button
+| 1 | Confirm email is off | Check custom SMTP in Supabase, switch on Confirm email, test a new sign-up |
+| 2 | Lighthouse performance is below 90 | Run it on mobile after this deploy and record the score above |
+| 3 | Automated tests cover only core rules | Add page and database tests (`tests/`, run with `npm test`) |
+| 3 | Dashboard downloads every record, then shows 100 at a time | Page on the server once there are a few thousand records |
+| 3 | Spam limits are for the whole site | A flood can block real newsletter sign-ups for 10 minutes; add a per-visitor limit or CAPTCHA if it happens |
+| 3 | `nav.js` is still long | Split further when it is next changed |
+| 3 | SQL 005, 010 and 011 are missing from the folder | Before a second database is needed, export the live schema into one setup file |
 
 ### Business and content
-Domain; CAC registration; legal check of Privacy and Terms; rewrite About, Privacy and Terms; more nationwide listings; check collected sources' terms and picture rights.
+Domain; CAC registration; legal check of Privacy and Terms (account deletion was added); more nationwide listings; check collected sources' terms and picture rights; collect real testimonials with permission before adding that section back.
 
 ## Weekly checks
 **Backup:** run `npm run backup`. It saves the main tables, the user list and uploaded files into `backups/`. Copy that folder somewhere private; it holds personal data. If any line says FAILED, fix it or ask for help with that line.
@@ -284,6 +279,12 @@ To put back missing projects or opportunities, open the `.json` file, copy every
     on conflict do nothing;
 
 It adds only rows that are missing and changes nothing already there. Upload lost pictures in Supabase > Storage, in the same bucket and folder. Passwords are not in the backup.
+
+## Accounts, limits and checks
+- People delete their own account on My profile (`api/account.js`). Admin accounts are refused. Published listings stay.
+- `026_spam_limits.sql`: at most 30 newsletter sign-ups in 10 minutes and 60 error reports an hour.
+- `npm test` checks the core rules; `.github/workflows/test.yml` runs it and a build on every push.
+- Checks shared by browser and server live in `lib/`.
 
 ## Admin access
 The master gives each admin: projects, opportunities, content, impactmakers, subscribers. `015_section_access.sql` enforces it in the database; `admin-access.js` locks or hides tabs.

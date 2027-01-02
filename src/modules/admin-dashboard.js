@@ -1,4 +1,6 @@
 import { loadCollector } from './admin-collector.js';
+import { renderStats } from './admin-stats.js';
+import { csvDownload, itemCard, recordCard } from './admin-cards.js';
 import { framingBox, kindOf } from './ui/card-preview.js';
 import { loadTrash } from './admin-trash.js';
 import './ui/confirm-actions.js';
@@ -15,7 +17,18 @@ import { apiFetch } from './data/api.js';
 import { renderLoader } from './ui/loader.js';
 import { escapeHtml } from './ui/escape-html.js';
 
-const state = { section: 'opportunities', status: 'pending' };
+const PAGE = 100; // cards drawn at a time; "Show more" adds the next ones
+const state = { section: 'opportunities', status: 'pending', limit: PAGE };
+
+function addShowMore(root, total) {
+  if (total <= state.limit) return;
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'glass-btn';
+  more.textContent = `Show more (${total - state.limit} left)`;
+  more.onclick = () => { state.limit += PAGE; loadRecords(); };
+  root.append(more);
+}
 
 function shell() {
   return `
@@ -62,48 +75,6 @@ async function request(url, options) {
   return data;
 }
 
-function renderStats(stats) {
-  const cards = [
-    ['Projects waiting', stats.projects.pending, 'projects'],
-    ['Opportunities waiting', stats.opportunities.pending, 'opportunities'],
-    ['Website submissions waiting', stats.projectSubs.pending + stats.oppSubs.pending, 'projectSubs'],
-    ['Impactmakers waiting', stats.impactmakers.pending, 'impactmakers'],
-    ['Published projects', stats.projects.approved, 'projects'],
-    ['Published opportunities', stats.opportunities.approved, 'opportunities'],
-    ['Activities', stats.activities, 'activity'],
-    ['Impact hours', stats.hours, 'activity'],
-    ['Subscribers', stats.subscribers, 'subscribers'],
-  ];
-
-  // A tilted pie drawn with CSS only. slices = [[name, value, colour], ...]
-  const pie = (label, slices) => {
-    const total = slices.reduce((sum, [, value]) => sum + value, 0);
-    let end = 0;
-    const stops = slices.map(([, value, colour]) => {
-      const start = end;
-      end += total ? (value / total) * 100 : 0;
-      return `var(--${colour}) ${start}% ${end}%`;
-    });
-    const fill = total ? `conic-gradient(${stops.join(',')})` : 'var(--line)';
-    const legend = slices
-      .map(([name, value, colour]) => `<li><i style="background:var(--${colour})"></i>${name}<b>${value}</b></li>`).join('');
-    return `<figure class="admin-pie"><figcaption>${label} (${total})</figcaption>
-      <div class="admin-pie__disc" style="background:${fill}" aria-hidden="true"></div>
-      <ul>${legend}</ul></figure>`;
-  };
-  const reviews = (h) => [['approved', h.approved, 'canopy'], ['pending', h.pending, 'sun'], ['rejected', h.rejected, 'clay']];
-  document.getElementById('admin-stats').innerHTML =
-    cards.map(([label, value, section]) =>
-      `<button type="button" class="admin-page__stat" data-section="${section}"><span>${label}</span><strong>${Number(value)}</strong></button>`
-    ).join('') +
-    `<div class="admin-chart">${
-      pie('Subscribers', [['this week', stats.thisWeek, 'indigo'], ['earlier', stats.subscribers - stats.thisWeek, 'sun']]) +
-      pie('Projects', reviews(stats.projects)) +
-      pie('Opportunities', reviews(stats.opportunities)) +
-      pie('Impactmaker applications', reviews(stats.impactmakers))
-    }</div>`;
-}
-
 // Read-only tables: projects, opportunities and subscribers.
 async function loadList(root) {
   try {
@@ -111,8 +82,9 @@ async function loadList(root) {
     if (state.section !== 'subscribers') {
       const shown = items.filter((r) => state.status === 'all' || r.status === state.status);
       root.innerHTML = shown.length
-        ? `<p class="admin-page__empty">${shown.length} record(s)</p>` + shown.map((r) => itemCard(r, items)).join('')
+        ? `<p class="admin-page__empty">${shown.length} record(s)</p>` + shown.slice(0, state.limit).map((r) => itemCard(r, items, state.section)).join('')
         : '<p class="admin-page__empty">No records in this view.</p>';
+      addShowMore(root, shown.length);
       root.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () =>
         openEditor(state.section, items.find((r) => r.id === Number(b.dataset.edit)), loadRecords)));
       const table = state.section;
@@ -138,43 +110,6 @@ async function loadList(root) {
   }
 }
 
-// A research record: open the details, check the source, then publish.
-const sameKey = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-function csvDownload(items) {
-  const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-  const text = [Object.keys(items[0] || {}), ...items.map((r) => Object.values(r))].map((row) => row.map(cell).join(',')).join('\n');
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-  link.download = 'subscribers.csv';
-  link.textContent = 'Download subscribers (CSV)';
-  document.getElementById('admin-csv').replaceChildren(link);
-}
-function itemCard(r, all) {
-  const twins = all.filter((o) => o.id !== r.id && (sameKey(o.title) === sameKey(r.title) || (r.apply_url && state.section === 'opportunities' && o.apply_url === r.apply_url && o.organisation === r.organisation)));
-  const fields = [['Place', [r.lga, r.location, r.state].filter(Boolean).join(', ')], ['Type', r.type || r.types?.join(', ')],
-    ['Closes', r.closes_on], ['Benefit', r.reward || r.benefits], ['Description', r.description], ['Check before approving', r.source_note]];
-  const link = r.source_url || r.apply_url;
-  const button = (status, label) => r.status === status ? '' :
-    `<button type="button" data-item="${r.id}" data-status="${status}"${status === 'rejected' ? ' class="is-danger"' : ''}>${label}</button>`;
-  return `<article class="admin-record"><div class="admin-record__main">
-    <div class="admin-record__top"><h2>${escapeHtml(r.title)}</h2><span class="admin-record__status admin-record__status--${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></div>
-    <p class="admin-record__meta">${escapeHtml(r.organisation || '')}</p>
-    ${twins.length ? `<p class="admin-record__warning">Possible duplicate of ${twins.length} record(s): ${twins.map((t) => escapeHtml(t.status)).join(', ')}. Compare before approving.</p>` : ''}
-    <details${r.status === 'pending' ? ' open' : ''}><summary>Card preview</summary><div data-frame="${r.id}"></div></details>
-    <details><summary>View details</summary>
-      ${fields.filter(([, v]) => v).map(([k, v]) => `<p class="admin-record__body"><strong>${k}:</strong> ${escapeHtml(String(v))}</p>`).join('')}
-      ${/^https?:\/\//i.test(link || '') ? `<p class="admin-record__body"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open source page</a></p>` : ''}
-      <div class="admin-record__actions">
-        ${r.source_url ? `<button type="button" data-photo="${r.id}">Find photo</button>` : ''}
-        <a href="https://www.google.com/search?tbm=isch&tbs=il:cl&q=${encodeURIComponent(photoPrompt(r))}" target="_blank" rel="noopener noreferrer">Search Google Images</a></div>
-      <p class="admin-record__meta">Search words: ${escapeHtml(photoPrompt(r))}</p>
-      <p class="admin-record__meta">Right-click a picture, choose "Copy image address", paste it here:</p>
-      <input type="url" placeholder="https://…" aria-label="Image address"> <button type="button" data-paste="${r.id}">Preview</button>
-      <div></div>
-    </details></div>
-    <div class="admin-record__actions"><button type="button" data-edit="${r.id}">Edit</button><button type="button" data-delete="${r.id}" class="is-danger">Delete</button>${button('approved', 'Approve')}${button('rejected', r.status === 'approved' ? 'Unpublish' : 'Reject')}</div></article>`;
-}
-const photoPrompt = (r) => [`"${r.title}"`, r.organisation, r.state, 'Nigeria'].filter(Boolean).join(' ');
 function previewPhoto(box, image, save) {
   box.innerHTML = `<img alt="Preview" width="200" referrerpolicy="no-referrer"><p>Use only a picture of this listing that you are allowed to reuse.</p><button type="button" disabled>Use this photo</button>`;
   const img = box.querySelector('img');
@@ -222,32 +157,6 @@ async function handleItem(button) {
   }
   button.disabled = false;
   button.textContent = text;
-}
-
-function recordCard(record, kind) {
-  const maker = kind === 'impactmakers';
-  const title = maker ? record.full_name : record.title;
-  const details = maker
-    ? [record.role, record.organisation, record.location, `SDG ${record.sdg}`].filter(Boolean).join(' · ')
-    : [record.type, record.organisation, [record.lga, record.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  const body = maker ? record.bio : record.description;
-  const id = record.id;
-  const canReview = record.status === 'pending';
-  return `<article class="admin-record">
-    <div class="admin-record__main">
-      <div class="admin-record__top"><h2>${escapeHtml(title || 'Untitled')}</h2><span class="admin-record__status admin-record__status--${escapeHtml(record.status)}">${escapeHtml(record.status)}</span></div>
-      <p class="admin-record__meta">${escapeHtml(details)}</p>
-      ${!maker ? `<div data-frame="${id}"></div>` : record.photo_url ? `<img src="${escapeHtml(record.photo_url)}" alt="Submitted picture" style="max-width:220px;width:100%;border-radius:12px">` : canReview ? '<p class="admin-record__warning">No photo was sent with this application.</p>' : ''}
-      ${body ? `<p class="admin-record__body">${escapeHtml(body)}</p>` : ''}
-      <details><summary>View all details</summary>${Object.entries(record)
-        .filter(([k, v]) => v && !['id', 'user_id', 'photo_url', 'photo_path', 'image'].includes(k))
-        .map(([k, v]) => `<p class="admin-record__meta"><strong>${escapeHtml(k.replaceAll('_', ' '))}:</strong> ${escapeHtml(typeof v === 'object' ? JSON.stringify(v).replace(/[{}\[\]"]/g, ' ') : String(v))}</p>`).join('')}</details>
-      ${!maker && record.sdgs?.length ? `<p class="admin-record__meta">SDGs: ${record.sdgs.map(Number).join(', ')}</p>` : ''}
-      ${!maker ? `<p class="admin-record__meta">Contact: ${escapeHtml(record.contact_email || '')}${record.contact_phone ? ` · ${escapeHtml(record.contact_phone)}` : ''}</p>` : ''}
-      ${record.review_note ? `<p class="admin-record__meta">Review note: ${escapeHtml(record.review_note)}</p>` : ''}
-    </div>
-    ${canReview ? `<div class="admin-record__actions"><button type="button" data-review="approved" data-id="${id}" data-kind="${kind}">Approve</button><button type="button" class="is-danger" data-review="rejected" data-id="${id}" data-kind="${kind}">Reject</button></div>` : ''}
-  </article>`;
 }
 
 // The list keeps its height while it reloads, so the page does not jump to the footer.
@@ -306,8 +215,9 @@ async function fillRecords() {
     const data = await request(`${path}?status=${encodeURIComponent(state.status)}`);
     let records = data[key] || [];
     root.innerHTML = records.length
-      ? records.map((record) => recordCard(record, isMaker ? 'impactmakers' : 'listings')).join('')
+      ? records.slice(0, state.limit).map((record) => recordCard(record, isMaker ? 'impactmakers' : 'listings')).join('')
       : '<p class="admin-page__empty">No records in this view.</p>';
+    addShowMore(root, records.length);
     if (!isMaker) root.querySelectorAll('[data-frame]').forEach((box) => {
       const record = records.find((r) => r.id === Number(box.dataset.frame));
       framingBox(box, record, kindOf(record.type),
@@ -360,6 +270,7 @@ export async function initAdminDashboard() {
     if (tab) {
       if (!allowed(tab.dataset.section)) return showDenied();
       state.section = tab.dataset.section;
+      state.limit = PAGE;
       root.querySelectorAll('[data-section]').forEach((button) => button.classList.toggle('is-active', button.dataset.section === state.section));
       await loadRecords();
       return;
@@ -387,6 +298,7 @@ export async function initAdminDashboard() {
   });
   document.getElementById('admin-status').addEventListener('change', async (event) => {
     state.status = event.target.value;
+    state.limit = PAGE;
     await loadRecords();
   });
   document.getElementById('admin-refresh').addEventListener('click', async () => {
