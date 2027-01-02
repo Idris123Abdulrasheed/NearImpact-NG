@@ -260,7 +260,7 @@ Another admin: master removes and adds them again in Admins. Master: run in Supa
     where user_id = (select id from auth.users where lower(email) = lower('MASTER_EMAIL'));
 
 ## Visitor experience
-`ui/ux.js`: friendly errors, loading bar, sign-in messages, guest welcome. People stay signed in until they log out. `ui/review-step.js`: check before sending. `ui/signup-wait.js`: confirm-email screen. `ui/keep-draft.js`: typed listings and applications are kept on the device.
+`ui/ux.js`: friendly errors, loading bar, sign-in messages, guest welcome. People stay signed in until they log out. `ui/keep-place.js` returns Back to the same part of a page. `ui/review-step.js`: check before sending. `ui/signup-wait.js`: confirm-email screen. `ui/keep-draft.js`: typed listings and applications are kept on the device.
 
 File boxes are styled only in `base.css`. Keep them out of general input rules (`glass.css` once forced them to 48px tall). In forms with show-password buttons, select the main button with `button[type="submit"]`.
 
@@ -275,7 +275,7 @@ New SQL: `020_listing_photos.sql`, `021_edit_delete_expiry_pin.sql`.
 - `ui/frame.js`: a card fills its box with the picture. Admins drag or enlarge it on the card preview; the choice is kept at the end of the picture address (`#pos=x,y,zoom`). Opportunity and project cards share one shape.
 - `ui/card-preview.js`: the one preview used by the listing form, "Review your listing" and the dashboard.
 - `022_sdg_tags_recovery_pin.sql`: the database adds SDG tags to untagged projects and opportunities.
-- International opportunities: State = `International`, or a location naming international, global, worldwide, abroad or Africa.
+- International opportunities: State = `International`, or a location naming international, global, worldwide, abroad or Africa. An opportunity saved with no place gets one from its words (`025_opportunity_places.sql`).
 
 ## House rule: remove what we stop using
 When a service or feature is replaced, remove it everywhere in the same change: code, SQL, packages, environment variables, dashboards and documents. Leftovers cause errors (an old authenticator blocked password reset with AAL2).

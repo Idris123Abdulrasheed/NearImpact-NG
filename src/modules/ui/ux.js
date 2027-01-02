@@ -1,4 +1,5 @@
 // Site-wide comforts: friendly errors, a loading bar, sign-in messages, and results in view.
+import './keep-place.js';
 import { supabase } from '../supabase.js';
 import '../styles/ux.css';
 
